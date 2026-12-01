@@ -1,0 +1,49 @@
+{
+  "name": "mediflow-backend",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "build": "nest build",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:debug": "nest start --debug --watch",
+    "start:prod": "node dist/main",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm run test:unit",
+    "test:unit": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config test/config/jest.unit.cjs --passWithNoTests",
+    "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config test/config/jest.integration.cjs --passWithNoTests",
+    "test:e2e": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config test/config/jest.e2e.cjs --passWithNoTests",
+    "test:cov": "pnpm run test:unit --coverage"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/schematics": "^12.0.17",
+    "@nestjs/testing": "^12.6.3",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.19.4",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.1",
+    "ts-jest": "^29.4.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}
