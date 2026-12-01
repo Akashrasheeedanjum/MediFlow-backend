@@ -1,0 +1,30 @@
+# Project Specification: Backend
+
+Start here. Each topic has one file, and each fact is written in one place.
+
+| File                         | Answers                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| [OVERVIEW.md](OVERVIEW.md)   | What is MediFlow? How do platform, pharmacies and branches fit together? |
+| [STATUS.md](STATUS.md)       | What is done, what is missing, what are the limits?                      |
+| [ROADMAP.md](ROADMAP.md)     | What comes next, and how is it built?                                    |
+| [STRUCTURE.md](STRUCTURE.md) | Where is what in the code?                                               |
+| [ROLES.md](ROLES.md)         | Who may do what, today and as planned?                                   |
+| [DATABASE.md](DATABASE.md)   | Which collections and rules exist?                                       |
+| [API.md](API.md)             | Which endpoints exist, and who may call them?                            |
+| [WORKFLOWS.md](WORKFLOWS.md) | How do registration, login, invitations and the rest run?                |
+| [DECISIONS.md](DECISIONS.md) | What has been decided, and what is still open?                           |
+| [WORK-LOG.md](WORK-LOG.md)   | What was done, when, and with which test results?                        |
+
+How to run, configure and deploy the project is in the [main README](../README.md). The frontend has its own `spec/` folder.
+
+## Keeping it current
+
+| When                          | Update           |
+| ----------------------------- | ---------------- |
+| A task is finished            | STATUS, WORK-LOG |
+| A phase is finished           | ROADMAP          |
+| A role or permission changes  | ROLES            |
+| A collection or index changes | DATABASE         |
+| An endpoint changes           | API              |
+| A folder or module is added   | STRUCTURE        |
+| Something is decided          | DECISIONS        |

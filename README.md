@@ -2,6 +2,8 @@
 
 Multi-tenant SaaS API built with NestJS 12, TypeScript 6, MongoDB and Mongoose. It provides the foundation only: database access, authentication, tenant isolation, authorization and the API contract. It has no business modules.
 
+**Specification, status, roles and work log: [spec/](spec/README.md).**
+
 ## Getting started
 
 Requires Node.js 24.9 or later (24.15 or later recommended, because Nest generators expect it), pnpm, and a MongoDB replica set such as any Atlas cluster.

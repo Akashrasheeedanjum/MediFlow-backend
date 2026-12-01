@@ -1,0 +1,55 @@
+# Structure
+
+```text
+MediFlow-backend/
+├── spec/                     this documentation
+├── docs/api/openapi.json     API contract, generated
+├── src/
+│   ├── main.ts               starts the server
+│   ├── bootstrap.ts          HTTP setup, shared with the E2E tests
+│   ├── app.module.ts         root module
+│   ├── cli.ts                migrate, seed, grant-super-admin
+│   ├── openapi-export.ts     writes the API contract
+│   ├── api/                  Swagger, health, version path
+│   ├── common/               decorators, filter, envelope, pipes, shared DTOs
+│   ├── config/               environment variables and their validation
+│   ├── core/                 contracts, tenant scope, logging, one-time tokens
+│   ├── infrastructure/       database, migrations, base repository, mail
+│   └── modules/
+│       ├── identity/         users, independent of any company
+│       ├── auth/             login, sessions, tokens, CSRF, guards
+│       ├── access-control/   roles, permissions, memberships
+│       ├── tenancy/          companies, invitations, members, platform administration
+│       └── audit/            append-only log
+└── test/                     unit, integration, e2e, config, utils
+```
+
+Folders that contain only `.gitkeep` are reserved for later.
+
+## Inside a module
+
+| Folder           | Contains                              | May import                   |
+| ---------------- | ------------------------------------- | ---------------------------- |
+| `domain`         | Entities, rules, repository contracts | No framework, no other layer |
+| `application`    | Services                              | Domain                       |
+| `infrastructure` | Mongoose schemas and repositories     | Domain, application          |
+| `presentation`   | Controllers, DTOs, guards             | Application, domain          |
+
+A module has only the layers it needs. ESLint checks these imports.
+
+## Where do I find …?
+
+| Looking for                           | File                                                                   |
+| ------------------------------------- | ---------------------------------------------------------------------- |
+| Login rules                           | `src/modules/auth/application/account.service.ts`                      |
+| Session renewal and company selection | `src/modules/auth/application/session.service.ts`                      |
+| Check of every request                | `src/modules/auth/presentation/guards/access.guard.ts`                 |
+| Proof that a company may be accessed  | `src/core/tenancy/tenant-scope.ts`                                     |
+| Membership check                      | `src/modules/tenancy/application/tenant-access.service.ts`             |
+| Company filter on every query         | `src/infrastructure/database/repositories/tenant-scoped.repository.ts` |
+| Second safety net in the schema       | `src/infrastructure/database/models/tenant-owned.plugin.ts`            |
+| Permissions and starting roles        | `src/modules/access-control/domain/constants/permission-catalog.ts`    |
+| Who may grant what                    | `src/modules/tenancy/application/role-policy.ts`                       |
+| Platform administration               | `src/modules/tenancy/application/platform-tenant.service.ts`           |
+| Environment variables                 | `src/config/validation/env.schema.ts`                                  |
+| Migrations                            | `src/infrastructure/database/migrations/migrations.ts`                 |

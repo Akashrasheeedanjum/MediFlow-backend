@@ -1,0 +1,25 @@
+# Roadmap
+
+| Phase | Content                                                                                                                                            | State   |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1     | Foundation, authentication, tenancy                                                                                                                | ✅      |
+| 2a    | Frontend only: design system, shell, sign-in, company selection                                                                                    | ✅      |
+| 2b    | Branches, warehouses, branch access, employees, ten roles, platform company management and approval, adapters for email and files, background jobs | ⬜ next |
+| 2c    | Settings core: currency, time zone, tax, document numbers                                                                                          | ⬜      |
+| 2d    | Storage and API for custom fields                                                                                                                  | ⬜      |
+| 3     | Products and inventory                                                                                                                             | ⬜      |
+| 4     | Suppliers and purchasing                                                                                                                           | ⬜      |
+| 5     | POS and sales                                                                                                                                      | ⬜      |
+| 6     | Online store and marketing                                                                                                                         | ⬜      |
+| 7     | Dashboard, reports, form builder                                                                                                                   | ⬜      |
+| 8     | Hardening and release                                                                                                                              | ⬜      |
+
+## How to continue
+
+1. Read `spec/README.md`, then the main README, then the analysis in `docs/` next to the repositories.
+2. Answer the open questions of the next phase.
+3. Build one module at a time, in the order given in the README: domain, persistence, use cases, endpoints, tests.
+4. Every tenant-owned collection needs isolation tests.
+5. Run `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+6. Run `pnpm openapi:export`, then `pnpm api:generate` in the frontend.
+7. Update the files in `spec/`.
