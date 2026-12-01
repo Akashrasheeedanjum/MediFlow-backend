@@ -1,4 +1,4 @@
-const base = require('./jest.base.cjs');
+const base = require('./jest.integration.cjs');
 
 /** @type {import('jest').Config} */
 module.exports = { ...base, testRegex: '\\.e2e-spec\\.ts$' };

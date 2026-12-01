@@ -1,0 +1,81 @@
+import type { Model, QueryFilter, UpdateQuery } from 'mongoose';
+import type { Page, PageQuery } from '../../../core/contracts/pagination';
+import { assertTenantScope, type TenantScope } from '../../../core/tenancy/tenant-scope';
+import type { Stored } from '../models/schema.util';
+import { oid, sortOf } from './mongo.util';
+
+type Conditions = Record<string, unknown>;
+
+/** The only path to tenant-owned collections: every operation needs a verified scope. */
+export abstract class TenantScopedRepository<T> {
+  protected constructor(private readonly scopedModel: Model<T>) {}
+
+  protected async findOneIn(scope: TenantScope, where: Conditions): Promise<Stored<T> | null> {
+    return (await this.scopedModel.findOne(this.filter(scope, where)).lean()) as Stored<T> | null;
+  }
+
+  protected async findIn(scope: TenantScope, where: Conditions): Promise<Stored<T>[]> {
+    const rows = await this.scopedModel.find(this.filter(scope, where)).sort({ _id: 1 }).lean();
+    return rows as unknown as Stored<T>[];
+  }
+
+  protected async pageIn(
+    scope: TenantScope,
+    where: Conditions,
+    query: PageQuery,
+  ): Promise<Page<Stored<T>>> {
+    const filter = this.filter(scope, where);
+    const [rows, total] = await Promise.all([
+      this.scopedModel
+        .find(filter)
+        .sort(sortOf(query))
+        .skip((query.page - 1) * query.limit)
+        .limit(query.limit)
+        .lean(),
+      this.scopedModel.countDocuments(filter),
+    ]);
+    return {
+      items: rows as unknown as Stored<T>[],
+      total,
+      page: query.page,
+      limit: query.limit,
+    };
+  }
+
+  protected countIn(scope: TenantScope, where: Conditions): Promise<number> {
+    return this.scopedModel.countDocuments(this.filter(scope, where)).exec();
+  }
+
+  protected async insertIn(scope: TenantScope, values: Conditions): Promise<Stored<T>> {
+    const created: unknown = await this.scopedModel.create([this.filter(scope, values)] as never);
+    const [document] = created as [{ toObject(): Stored<T> }];
+    return document.toObject();
+  }
+
+  protected async updateOneIn(
+    scope: TenantScope,
+    where: Conditions,
+    set: Conditions,
+    upsert = false,
+  ): Promise<Stored<T> | null> {
+    const row = await this.scopedModel
+      .findOneAndUpdate(this.filter(scope, where), { $set: set } as unknown as UpdateQuery<T>, {
+        returnDocument: 'after',
+        runValidators: true,
+        upsert,
+      })
+      .lean();
+    return row as Stored<T> | null;
+  }
+
+  protected async deleteOneIn(scope: TenantScope, where: Conditions): Promise<boolean> {
+    const result = await this.scopedModel.deleteOne(this.filter(scope, where));
+    return result.deletedCount === 1;
+  }
+
+  private filter(scope: TenantScope, values: Conditions): QueryFilter<T> {
+    assertTenantScope(scope);
+    if ('tenantId' in values) throw new Error('tenantId comes from the scope only');
+    return { ...values, tenantId: oid(scope.tenantId) };
+  }
+}

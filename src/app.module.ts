@@ -1,4 +1,53 @@
 import { Module } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { HealthController } from './api/health/health.controller';
+import { AUTH_RATE_LIMITED } from './common/decorators/access.decorators';
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { ResponseEnvelopeInterceptor } from './common/interceptors/response-envelope.interceptor';
+import { AppConfigModule } from './config/config.module';
+import { securityConfig, type SecurityConfig } from './config/namespaces/security.config';
+import { LoggingModule } from './core/logging/logging.module';
+import { DatabaseModule } from './infrastructure/database/connections/database.module';
+import { MigrationRunner } from './infrastructure/database/migrations/migration-runner';
+import { MailModule } from './infrastructure/messaging/mail/mail.module';
+import { AccessControlModule } from './modules/access-control/access-control.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { IdentityModule } from './modules/identity/identity.module';
+import { TenancyModule } from './modules/tenancy/tenancy.module';
 
-@Module({})
+@Module({
+  imports: [
+    AppConfigModule,
+    LoggingModule,
+    ThrottlerModule.forRootAsync({
+      inject: [securityConfig.KEY],
+      useFactory: (config: SecurityConfig) => [
+        { name: 'default', ttl: 60_000, limit: Math.max(300, config.authRateLimit) },
+        {
+          name: 'auth',
+          ttl: 60_000,
+          limit: config.authRateLimit,
+          skipIf: (context) =>
+            Reflect.getMetadata(AUTH_RATE_LIMITED, context.getHandler()) !== true,
+        },
+      ],
+    }),
+    DatabaseModule,
+    MailModule,
+    AuditModule,
+    IdentityModule,
+    AccessControlModule,
+    TenancyModule,
+    AuthModule,
+  ],
+  controllers: [HealthController],
+  providers: [
+    MigrationRunner,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_FILTER, useClass: GlobalExceptionFilter },
+    { provide: APP_INTERCEPTOR, useClass: ResponseEnvelopeInterceptor },
+  ],
+})
 export class AppModule {}
