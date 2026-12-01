@@ -4,6 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AccessControlModule } from '../access-control/access-control.module';
 import { IdentityModule } from '../identity/identity.module';
+import { PlatformModule } from '../platform/platform.module';
 import { TenancyModule } from '../tenancy/tenancy.module';
 import { AccountService } from './application/account.service';
 import { AuthenticationService } from './application/authentication.service';
@@ -28,6 +29,7 @@ import { CsrfGuard } from './presentation/guards/csrf.guard';
     IdentityModule,
     AccessControlModule,
     TenancyModule,
+    PlatformModule,
   ],
   controllers: [AuthController],
   providers: [

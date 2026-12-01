@@ -2,6 +2,23 @@
 
 Newest first. Add an entry after every task: what, why, files, tests, what is left.
 
+## 2026-12-02: Phase 2b finished
+
+- Employees can be filtered by one permitted location, for the branch selector.
+- Migration 0002, seed and the first Platform Admin on the development database. A backup was taken outside of the repository.
+- **Tests:** unit 35, integration 169, E2E 131. Four deliberate faults in the new filter were detected, one only after a test was sharpened.
+- All development and fault tests ran on copies, because the developer's servers were running.
+
+## 2026-12-02: Phase 2b, backend
+
+- Architecture written first: [PHASE-2B.md](PHASE-2B.md).
+- Platform settings, creating a pharmacy with an invited admin, approval. Platform and company accounts are separated in six places.
+- Ten roles, roles per branch, locations, employees, mail links, file storage contract, migration 0002, `admin:create`.
+- **Tests:** unit 35, integration 168, E2E 130. 31 deliberate faults in security controls were all detected. Upgrade from the previous version tested with real processes.
+- **Found while testing:** the E2E setup of the frontend called the CLI synchronously, which stopped the test database. This also explains a slow seed seen earlier.
+- **Incident:** the developer's backend ran in watch mode while security controls were broken on purpose for tests, so it reloaded that code. The database was checked afterwards: nothing had changed. Such tests now run on a copy.
+- **Left:** company screens, applying migration 0002 to Atlas.
+
 ## 2026-12-01: Specification folder
 
 - Split the status file into topics, in both projects.

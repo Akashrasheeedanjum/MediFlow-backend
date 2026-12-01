@@ -13,7 +13,7 @@ import {
   TenantRoleRepository,
 } from '../../access-control/domain/repositories/role.repository';
 import { AuditLog } from '../../audit/domain/audit-log';
-import { auditEntry, type TenantActor } from './actor';
+import { auditEntry, type TenantActor } from '../../../core/tenancy/actor';
 import { assertCanManage, assertHolds } from './role-policy';
 
 @Injectable()
@@ -87,7 +87,7 @@ export class RoleService {
     if (role.key === OWNER_ROLE_KEY) {
       throw forbidden('ROLE_LOCKED', 'The owner role cannot be changed');
     }
-    assertCanManage(actor.tenant, [role]);
+    assertCanManage(actor.tenant, [{ role, locationId: null }]);
     return role;
   }
 

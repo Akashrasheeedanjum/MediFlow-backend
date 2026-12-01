@@ -8,6 +8,7 @@ import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/bootstrap';
 import { Mailer, type MailMessage } from '../../src/core/contracts/mailer';
 import { MigrationRunner } from '../../src/infrastructure/database/migrations/migration-runner';
+import { PlatformSettingsRepository } from '../../src/modules/platform/domain/platform-settings';
 import { AccessCatalogService } from '../../src/modules/tenancy/application/access-catalog.service';
 
 export const PASSWORD = 'correct horse battery';
@@ -107,11 +108,12 @@ export interface ApiContext {
   /** Registered, logged in and, unless told otherwise, with a verified email. */
   user(email: string, verified?: boolean): Promise<Client>;
   /** Invites the email with the role and joins as a new user, with the tenant selected. */
-  join(owner: Client, email: string, roleKey: string): Promise<Client>;
+  join(owner: Client, email: string, roleKey: string, locationId?: string | null): Promise<Client>;
   close(): Promise<void>;
 }
 
-export async function createApiContext(): Promise<ApiContext> {
+/** Self-registration is off by default in the product. Most tests need it to create users. */
+export async function createApiContext(selfRegistration = true): Promise<ApiContext> {
   const outbox = new Outbox();
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(Mailer)
@@ -123,6 +125,10 @@ export async function createApiContext(): Promise<ApiContext> {
   const connection = app.get<Connection>(getConnectionToken());
   await app.get(MigrationRunner).run();
   await app.get(AccessCatalogService).seed();
+  if (selfRegistration) {
+    const settings = app.get(PlatformSettingsRepository, { strict: false });
+    await settings.save({ selfRegistration: true, requireApproval: false });
+  }
   await app.listen(0, '127.0.0.1');
   const server = app.getHttpServer();
   const client = () => new Client(server);
@@ -144,10 +150,11 @@ export async function createApiContext(): Promise<ApiContext> {
     outbox,
     client,
     user,
-    join: async (owner, email, roleKey) => {
+    join: async (owner, email, roleKey, locationId = null) => {
       const roles = (await owner.get<{ id: string; key: string }[]>('/tenant/roles')).body.data;
-      const roleIds = [roles.find(({ key }) => key === roleKey)!.id];
-      await owner.post('/tenant/invitations', { email, roleIds });
+      const roleId = roles.find(({ key }) => key === roleKey)!.id;
+      const assignments = [{ roleId, locationId }];
+      await owner.post('/tenant/invitations', { email, assignments });
       const member = await user(email);
       const token = outbox.tokenFor(email, 'tenant-invitation');
       const tenant = await member.post<{ id: string }>('/tenants/invitations/accept', { token });
@@ -168,3 +175,19 @@ export async function createTenant(client: Client, slug: string): Promise<string
   await client.selectTenant(reply.body.data.id);
   return reply.body.data.id;
 }
+
+/** Roles whose permissions tests can rely on, whatever the product's templates contain. */
+export async function addTestRoles(owner: Client): Promise<void> {
+  const basic = ['tenant.read', 'locations.read'];
+  const roles = {
+    viewer: basic,
+    staff: [...basic, 'members.read'],
+    manager: [...basic, 'members.read', 'invitations.manage', 'roles.read'],
+  };
+  for (const [key, permissions] of Object.entries(roles)) {
+    await owner.post('/tenant/roles', { key, name: key, permissions });
+  }
+}
+
+export const companyWide = (...roleIds: string[]) =>
+  roleIds.map((roleId) => ({ roleId, locationId: null }));

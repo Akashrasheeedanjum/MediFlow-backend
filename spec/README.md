@@ -7,6 +7,7 @@ Start here. Each topic has one file, and each fact is written in one place.
 | [OVERVIEW.md](OVERVIEW.md)   | What is MediFlow? How do platform, pharmacies and branches fit together? |
 | [STATUS.md](STATUS.md)       | What is done, what is missing, what are the limits?                      |
 | [ROADMAP.md](ROADMAP.md)     | What comes next, and how is it built?                                    |
+| [PHASE-2B.md](PHASE-2B.md)   | How are platform, locations, branch roles and employees secured?         |
 | [STRUCTURE.md](STRUCTURE.md) | Where is what in the code?                                               |
 | [ROLES.md](ROLES.md)         | Who may do what, today and as planned?                                   |
 | [DATABASE.md](DATABASE.md)   | Which collections and rules exist?                                       |

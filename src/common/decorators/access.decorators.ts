@@ -7,15 +7,19 @@ export type AccessRule =
   | { level: 'public' }
   | { level: 'user' }
   | { level: 'tenant'; permission: string }
+  | { level: 'location'; permission: string }
   | { level: 'platform'; permission: string };
 
 export const ACCESS_RULE = 'access-rule';
 
-/** Every route must carry exactly one of these four; the guard rejects routes without one. */
+/** Every route must carry exactly one of these five; the guard rejects routes without one. */
 export const Public = () => SetMetadata(ACCESS_RULE, { level: 'public' } satisfies AccessRule);
 export const Authenticated = () => SetMetadata(ACCESS_RULE, { level: 'user' } satisfies AccessRule);
 export const RequireTenantPermission = (permission: string) =>
   SetMetadata(ACCESS_RULE, { level: 'tenant', permission } satisfies AccessRule);
+/** Needs the permission at one location at least. The service narrows down what is accessible. */
+export const RequireLocationPermission = (permission: string) =>
+  SetMetadata(ACCESS_RULE, { level: 'location', permission } satisfies AccessRule);
 export const RequirePlatformPermission = (permission: string) =>
   SetMetadata(ACCESS_RULE, { level: 'platform', permission } satisfies AccessRule);
 

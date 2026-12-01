@@ -1,11 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DomainError } from '../../../core/contracts/domain-error';
+import { conflict, DomainError } from '../../../core/contracts/domain-error';
 import { Mailer, type MailMessage } from '../../../core/contracts/mailer';
 import { TransactionRunner } from '../../../core/contracts/transaction-runner';
 import { createOneTimeToken, hashToken } from '../../../core/security/one-time-token';
 import { AuditLog } from '../../audit/domain/audit-log';
 import { normalizeEmail, type User } from '../../identity/domain/entities/user';
 import { UserRepository } from '../../identity/domain/repositories/user.repository';
+import { PlatformSettingsService } from '../../platform/application/platform-settings.service';
+import { InvitationAcceptanceService } from '../../tenancy/application/invitation-acceptance.service';
 import { SessionRepository } from '../domain/session';
 import type { ClientInfo } from './client-info';
 import { PasswordHasher } from './contracts/password-hasher';
@@ -30,6 +32,8 @@ export class AccountService {
     private readonly transactions: TransactionRunner,
     private readonly mailer: Mailer,
     private readonly audit: AuditLog,
+    private readonly settings: PlatformSettingsService,
+    private readonly acceptance: InvitationAcceptanceService,
   ) {}
 
   /** Behaves the same whether or not the email is taken, so it cannot be used to find accounts. */
@@ -37,6 +41,7 @@ export class AccountService {
     input: { email: string; password: string; displayName: string },
     client: ClientInfo,
   ): Promise<void> {
+    await this.settings.assertSelfRegistration();
     const passwordHash = await this.passwords.hash(input.password);
     const email = normalizeEmail(input.email);
     const user = await this.users.create({ email, passwordHash, displayName: input.displayName });
@@ -98,6 +103,45 @@ export class AccountService {
       await this.sessionStore.revokeAll(user.id, 'password-reset');
       await this.record('auth.password.reset', user.id, client);
     });
+  }
+
+  async previewInvitation(token: string) {
+    const { invitation, tenant } = await this.acceptance.preview(token);
+    const accountExists = (await this.users.findByEmail(invitation.email)) !== null;
+    return { companyName: tenant.name, email: invitation.email, accountExists };
+  }
+
+  /**
+   * For invited people without an account. The secret token was sent to the address, so holding it
+   * proves the address. An existing account must sign in instead.
+   */
+  async acceptInvitationAsNewUser(
+    input: { token: string; password: string; displayName: string },
+    client: ClientInfo,
+  ): Promise<{ user: User; tokens: IssuedTokens }> {
+    const { invitation } = await this.acceptance.preview(input.token);
+    const passwordHash = await this.passwords.hash(input.password);
+    const user = await this.transactions.run(async () => {
+      const created = await this.users.create({
+        email: invitation.email,
+        passwordHash,
+        displayName: input.displayName,
+        emailVerified: true,
+      });
+      if (!created) throw conflict('ACCOUNT_EXISTS', 'Sign in to accept the invitation');
+      const actor = {
+        userId: created.id,
+        email: created.email,
+        emailVerified: true,
+        isPlatformUser: false,
+        requestId: client.requestId,
+        ip: client.ip,
+      };
+      await this.acceptance.acceptInTransaction(input.token, actor);
+      return created;
+    });
+    await this.record('auth.registered-by-invitation', user.id, client);
+    return { user, tokens: await this.sessions.start(user.id, client) };
   }
 
   private async sendVerification(user: User): Promise<void> {

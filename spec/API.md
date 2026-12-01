@@ -1,8 +1,8 @@
 # API
 
-Base path `/api/v1`. Full details: Swagger at `/api/docs`, or `docs/api/openapi.json`. 35 operations.
+Base path `/api/v1`. Full details: Swagger at `/api/docs`, or `docs/api/openapi.json`. 52 operations.
 
-Access: **Public** = no login, **User** = signed in, **permission** = needs it in the selected company, **Platform** = needs a platform permission.
+Access: **Public** = no login, **User** = signed in, **permission** = needs it in the whole selected company, **permission (branch)** = needs it at one location at least, and sees only the permitted ones, **Platform** = needs a platform permission.
 
 ## Health
 
@@ -12,21 +12,24 @@ Access: **Public** = no login, **User** = signed in, **permission** = needs it i
 
 ## Authentication
 
-| Operation                                             | Purpose                          | Access                      |
-| ----------------------------------------------------- | -------------------------------- | --------------------------- |
-| `GET /auth/csrf`                                      | Get the CSRF token               | Public                      |
-| `POST /auth/register`                                 | Create an account                | Public                      |
-| `POST /auth/login`                                    | Sign in                          | Public                      |
-| `POST /auth/refresh`                                  | Renew the session                | Public, with refresh cookie |
-| `POST /auth/logout`                                   | Sign out                         | Public, with refresh cookie |
-| `GET /auth/me`                                        | Session, company and permissions | User                        |
-| `POST /auth/tenant`                                   | Select or leave a company        | User                        |
-| `GET /auth/sessions`                                  | Own sessions                     | User                        |
-| `DELETE /auth/sessions`, `DELETE /auth/sessions/{id}` | End all, or one                  | User                        |
-| `POST /auth/email/verification`                       | Send a new code                  | User                        |
-| `POST /auth/email/verify`                             | Verify the email                 | User                        |
-| `POST /auth/password/forgot`                          | Request a reset                  | Public                      |
-| `POST /auth/password/reset`                           | Set a new password               | Public                      |
+| Operation                                             | Purpose                              | Access                      |
+| ----------------------------------------------------- | ------------------------------------ | --------------------------- |
+| `GET /auth/csrf`                                      | Get the CSRF token                   | Public                      |
+| `POST /auth/register`                                 | Create an account                    | Public                      |
+| `POST /auth/login`                                    | Sign in                              | Public                      |
+| `POST /auth/refresh`                                  | Renew the session                    | Public, with refresh cookie |
+| `POST /auth/logout`                                   | Sign out                             | Public, with refresh cookie |
+| `GET /auth/me`                                        | Session, company and permissions     | User                        |
+| `POST /auth/tenant`                                   | Select or leave a company            | User                        |
+| `GET /auth/sessions`                                  | Own sessions                         | User                        |
+| `DELETE /auth/sessions`, `DELETE /auth/sessions/{id}` | End all, or one                      | User                        |
+| `POST /auth/email/verification`                       | Send a new code                      | User                        |
+| `POST /auth/email/verify`                             | Verify the email                     | User                        |
+| `POST /auth/password/forgot`                          | Request a reset                      | Public                      |
+| `POST /auth/password/reset`                           | Set a new password                   | Public                      |
+| `GET /auth/registration`                              | Is self-registration open?           | Public                      |
+| `POST /auth/invitations/preview`                      | Company and address of an invitation | Public, with token          |
+| `POST /auth/invitations/accept`                       | Create an account and join           | Public, with token          |
 
 ## Companies of the user
 
@@ -38,23 +41,35 @@ Access: **Public** = no login, **User** = signed in, **permission** = needs it i
 
 ## Selected company
 
-| Operation                                                                                | Access               |
-| ---------------------------------------------------------------------------------------- | -------------------- |
-| `GET /tenant`                                                                            | `tenant.read`        |
-| `GET /tenant/members`                                                                    | `members.read`       |
-| `PUT /tenant/members/{id}/roles`, `DELETE /tenant/members/{id}`                          | `members.manage`     |
-| `GET /tenant/invitations`, `POST /tenant/invitations`, `DELETE /tenant/invitations/{id}` | `invitations.manage` |
-| `GET /tenant/roles`, `GET /tenant/permissions`                                           | `roles.read`         |
-| `POST /tenant/roles`, `PUT /tenant/roles/{id}`, `DELETE /tenant/roles/{id}`              | `roles.manage`       |
-| `GET /tenant/audit-logs`                                                                 | `audit.read`         |
+| Operation                                                                                | Access                 |
+| ---------------------------------------------------------------------------------------- | ---------------------- |
+| `GET /tenant`                                                                            | `tenant.read` (branch) |
+| `GET /tenant/members`                                                                    | `members.read`         |
+| `PUT /tenant/members/{id}/roles`, `DELETE /tenant/members/{id}`                          | `members.manage`       |
+| `GET /tenant/invitations`, `POST /tenant/invitations`, `DELETE /tenant/invitations/{id}` | `invitations.manage`   |
+| `GET /tenant/roles`, `GET /tenant/permissions`                                           | `roles.read`           |
+| `POST /tenant/roles`, `PUT /tenant/roles/{id}`, `DELETE /tenant/roles/{id}`              | `roles.manage`         |
+| `GET /tenant/audit-logs`                                                                 | `audit.read`           |
+
+## Locations and employees
+
+| Operation                                                     | Access                      |
+| ------------------------------------------------------------- | --------------------------- |
+| `GET /tenant/locations`, `GET /tenant/locations/{id}`         | `locations.read` (branch)   |
+| `POST /tenant/locations`, `PUT /tenant/locations/{id}/status` | `locations.manage`          |
+| `PUT /tenant/locations/{id}`                                  | `locations.manage` (branch) |
+| `GET /tenant/employees`, `GET /tenant/employees/{id}`         | `employees.read` (branch)   |
+| `POST /tenant/employees`, `PUT /tenant/employees/{id}`        | `employees.manage` (branch) |
+| `PUT /tenant/employees/{id}/login`                            | `members.manage`            |
 
 ## Platform
 
-| Operation                           | Access                    |
-| ----------------------------------- | ------------------------- |
-| `GET /platform/tenants`             | `platform.tenants.read`   |
-| `PUT /platform/tenants/{id}/status` | `platform.tenants.manage` |
-| `GET /platform/audit-logs`          | `platform.audit.read`     |
+| Operation                                                                                                     | Access                     |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `GET /platform/tenants`                                                                                       | `platform.tenants.read`    |
+| `POST /platform/tenants`, `POST /platform/tenants/{id}/admin-invitation`, `PUT /platform/tenants/{id}/status` | `platform.tenants.manage`  |
+| `GET /platform/settings`, `PUT /platform/settings`                                                            | `platform.settings.manage` |
+| `GET /platform/audit-logs`                                                                                    | `platform.audit.read`      |
 
 ## Rules
 

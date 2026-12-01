@@ -12,11 +12,15 @@ import {
   sortOf,
 } from '../../../../infrastructure/database/repositories/mongo.util';
 import { TenantScopedRepository } from '../../../../infrastructure/database/repositories/tenant-scoped.repository';
-import type { Invitation, NewInvitation, Tenant } from '../../domain/entities/tenant';
+import type { Invitation, NewInvitation, NewTenant, Tenant } from '../../domain/entities/tenant';
 import {
   TenantRepository,
   type InvitationRepository,
 } from '../../domain/repositories/tenant.repository';
+import {
+  fromAssignments,
+  toAssignments,
+} from '../../../access-control/infrastructure/persistence/assignment';
 import {
   INVITATION_MODEL,
   TENANT_MODEL,
@@ -31,6 +35,8 @@ const toTenant = (input: unknown): Tenant => {
     name: row.name,
     slug: row.slug,
     status: row.status,
+    adminEmail: row.adminEmail,
+    ownerAssignedAt: row.ownerAssignedAt,
     createdAt: row.createdAt,
   };
 };
@@ -39,7 +45,7 @@ const toInvitation = (row: Stored<InvitationRecord>): Invitation => ({
   id: row._id.toHexString(),
   tenantId: row.tenantId.toHexString(),
   email: row.email,
-  roleIds: row.roleIds.map((id) => id.toHexString()),
+  assignments: toAssignments(row.assignments),
   status: row.status,
   expiresAt: row.expiresAt,
   createdAt: row.createdAt,
@@ -51,9 +57,9 @@ export class MongoTenantRepository extends TenantRepository {
     super();
   }
 
-  async create({ name, slug }: { name: string; slug: string }): Promise<Tenant> {
+  async create(input: NewTenant): Promise<Tenant> {
     try {
-      const [created] = await this.tenants.create([{ name, slug }]);
+      const [created] = await this.tenants.create([{ ...input }]);
       return toTenant(created);
     } catch (error) {
       if (isDuplicateKey(error)) throw conflict('SLUG_TAKEN', 'This slug is already in use');
@@ -91,6 +97,25 @@ export class MongoTenantRepository extends TenantRepository {
     return row ? toTenant(row) : null;
   }
 
+  async setAdminEmailIfUnowned(id: string, adminEmail: string) {
+    const row = await this.tenants
+      .findOneAndUpdate(
+        { _id: oid(id), ownerAssignedAt: null },
+        { $set: { adminEmail }, $inc: { ownershipVersion: 1 } },
+        { returnDocument: 'after' },
+      )
+      .lean();
+    return row ? toTenant(row) : null;
+  }
+
+  async markOwnerAssigned(scope: TenantScope, now: Date) {
+    assertTenantScope(scope);
+    await this.tenants.updateOne(
+      { _id: oid(scope.tenantId), ownerAssignedAt: null },
+      { $set: { ownerAssignedAt: now }, $inc: { ownershipVersion: 1 } },
+    );
+  }
+
   async lockOwnership(scope: TenantScope) {
     assertTenantScope(scope);
     await this.tenants.updateOne({ _id: oid(scope.tenantId) }, { $inc: { ownershipVersion: 1 } });
@@ -122,7 +147,7 @@ export class MongoInvitationRepository
         email,
         tokenHash,
         expiresAt,
-        roleIds: input.roleIds.map(oid),
+        assignments: fromAssignments(input.assignments),
         invitedBy: oid(input.invitedBy),
       });
       return toInvitation(row);
@@ -137,6 +162,10 @@ export class MongoInvitationRepository
   async close(scope: TenantScope, id: string, status: 'accepted' | 'revoked') {
     const where = { _id: oid(id), status: 'pending' };
     return (await this.updateOneIn(scope, where, { status })) !== null;
+  }
+
+  async revokeAllPending(scope: TenantScope) {
+    await this.updateManyIn(scope, { status: 'pending' }, { status: 'revoked' });
   }
 
   async findPendingByToken(tokenHash: string, now: Date) {

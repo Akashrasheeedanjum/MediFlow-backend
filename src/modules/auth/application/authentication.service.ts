@@ -41,11 +41,13 @@ export class AuthenticationService {
       );
     }
 
-    const tenant = session.activeTenantId
-      ? await this.tenantAccess.resolve(user.id, session.activeTenantId)
-      : null;
+    const isPlatformUser = user.platformRoleIds.length > 0;
+    const tenant =
+      session.activeTenantId && !isPlatformUser
+        ? await this.tenantAccess.resolve(user.id, session.activeTenantId)
+        : null;
     const roles =
-      user.emailVerified && user.platformRoleIds.length > 0
+      user.emailVerified && isPlatformUser
         ? await this.platformRoles.findByIds(user.platformRoleIds)
         : [];
     return {
@@ -53,6 +55,7 @@ export class AuthenticationService {
       sessionId: session.id,
       email: user.email,
       emailVerified: user.emailVerified,
+      isPlatformUser,
       tenant,
       platformPermissions: new Set(roles.flatMap((role) => role.permissions)),
     };

@@ -68,6 +68,24 @@ export abstract class TenantScopedRepository<T> {
     return row as Stored<T> | null;
   }
 
+  protected async unsetIn(
+    scope: TenantScope,
+    where: Conditions,
+    field: string,
+  ): Promise<Stored<T> | null> {
+    const change = { $unset: { [field]: 1 } } as unknown as UpdateQuery<T>;
+    const options = { returnDocument: 'after' } as const;
+    const row = await this.scopedModel
+      .findOneAndUpdate(this.filter(scope, where), change, options)
+      .lean();
+    return row as Stored<T> | null;
+  }
+
+  protected async updateManyIn(scope: TenantScope, where: Conditions, set: Conditions) {
+    const change = { $set: set } as unknown as UpdateQuery<T>;
+    await this.scopedModel.updateMany(this.filter(scope, where), change, { runValidators: true });
+  }
+
   protected async deleteOneIn(scope: TenantScope, where: Conditions): Promise<boolean> {
     const result = await this.scopedModel.deleteOne(this.filter(scope, where));
     return result.deletedCount === 1;

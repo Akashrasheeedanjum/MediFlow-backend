@@ -1,10 +1,10 @@
-import type { TenantAccess } from '../../../core/tenancy/tenant-access';
-import type { AuditEntry } from '../../audit/domain/audit-log';
+import type { TenantAccess } from './tenant-access';
 
 export interface Actor {
   userId: string;
   email: string;
   emailVerified: boolean;
+  isPlatformUser: boolean;
   requestId: string;
   ip: string;
 }
@@ -14,13 +14,15 @@ export interface TenantActor extends Actor {
   tenant: TenantAccess;
 }
 
+type Metadata = Record<string, string | number | boolean | readonly string[]>;
+
 export const auditEntry = (
   actor: Pick<Actor, 'userId' | 'requestId' | 'ip'>,
   action: string,
   targetType: string,
   targetId: string | null,
-  metadata?: AuditEntry['metadata'],
-): AuditEntry => ({
+  metadata?: Metadata,
+) => ({
   action,
   actorId: actor.userId,
   targetType,

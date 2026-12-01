@@ -2,23 +2,30 @@ import { Injectable } from '@nestjs/common';
 import { conflict, notFound } from '../../../core/contracts/domain-error';
 import type { Page, PageQuery } from '../../../core/contracts/pagination';
 import { TransactionRunner } from '../../../core/contracts/transaction-runner';
+import { auditEntry, type TenantActor } from '../../../core/tenancy/actor';
 import type { TenantScope } from '../../../core/tenancy/tenant-scope';
 import { OWNER_ROLE_KEY } from '../../access-control/domain/constants/permission-catalog';
-import type { Membership } from '../../access-control/domain/entities/membership';
-import type { Role } from '../../access-control/domain/entities/role';
+import type {
+  Grant,
+  Membership,
+  RoleAssignment,
+} from '../../access-control/domain/entities/membership';
 import { TenantMembershipRepository } from '../../access-control/domain/repositories/membership.repository';
 import { TenantRoleRepository } from '../../access-control/domain/repositories/role.repository';
 import { AuditLog } from '../../audit/domain/audit-log';
 import type { User } from '../../identity/domain/entities/user';
 import { UserRepository } from '../../identity/domain/repositories/user.repository';
+import { EmployeeRepository } from '../../organization/domain/employee';
 import { TenantRepository } from '../domain/repositories/tenant.repository';
-import { auditEntry, type TenantActor } from './actor';
-import { requireRoles } from './role-lookup';
+import { GrantLookup, toAssignments } from './grant-lookup.service';
 import { assertCanManage } from './role-policy';
 
 export interface Member extends Membership {
   readonly user: Pick<User, 'email' | 'displayName'> | null;
 }
+
+const hasOwner = (grants: readonly Grant[]) =>
+  grants.some(({ role }) => role.key === OWNER_ROLE_KEY);
 
 @Injectable()
 export class MemberService {
@@ -27,7 +34,9 @@ export class MemberService {
     private readonly tenants: TenantRepository,
     private readonly memberships: TenantMembershipRepository,
     private readonly roles: TenantRoleRepository,
+    private readonly grants: GrantLookup,
     private readonly users: UserRepository,
+    private readonly employees: EmployeeRepository,
     private readonly audit: AuditLog,
   ) {}
 
@@ -43,18 +52,21 @@ export class MemberService {
     return { ...page, items };
   }
 
-  setRoles(actor: TenantActor, memberId: string, roleIds: readonly string[]): Promise<void> {
+  setAssignments(
+    actor: TenantActor,
+    memberId: string,
+    assignments: readonly RoleAssignment[],
+  ): Promise<void> {
     const { scope } = actor.tenant;
     return this.changeMember(actor, memberId, async (wasOwner) => {
-      const next = await requireRoles(this.roles, scope, roleIds);
+      const next = await this.grants.require(scope, assignments);
       assertCanManage(actor.tenant, next);
-      const ids = next.map(({ id }) => id);
-      const losesOwner = wasOwner && !next.some(({ key }) => key === OWNER_ROLE_KEY);
-      if (losesOwner) await this.assertAnotherOwner(scope);
-      await this.memberships.setRoles(scope, memberId, ids);
+      if (wasOwner && !hasOwner(next)) await this.assertAnotherOwner(scope);
+      await this.memberships.setAssignments(scope, memberId, toAssignments(next));
+      const summary = next.map(({ role, locationId }) => `${role.key}@${locationId ?? 'company'}`);
       await this.audit.recordTenant(
         scope,
-        auditEntry(actor, 'member.roles-changed', 'membership', memberId, { roleIds: ids }),
+        auditEntry(actor, 'member.roles-changed', 'membership', memberId, { roles: summary }),
       );
     });
   }
@@ -64,6 +76,7 @@ export class MemberService {
     return this.changeMember(actor, memberId, async (wasOwner) => {
       if (wasOwner) await this.assertAnotherOwner(scope);
       await this.memberships.revoke(scope, memberId);
+      await this.employees.unlinkMember(scope, memberId);
       await this.audit.recordTenant(
         scope,
         auditEntry(actor, 'member.removed', 'membership', memberId),
@@ -81,9 +94,9 @@ export class MemberService {
       await this.tenants.lockOwnership(scope);
       const member = await this.memberships.findById(scope, memberId);
       if (member?.status !== 'active') throw notFound('Member');
-      const current: Role[] = await this.roles.findByIds(scope, member.roleIds);
+      const current = await this.grants.find(scope, member.assignments);
       assertCanManage(actor.tenant, current);
-      await change(current.some(({ key }) => key === OWNER_ROLE_KEY));
+      await change(hasOwner(current));
     });
   }
 

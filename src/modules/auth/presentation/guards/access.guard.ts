@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { ACCESS_RULE, type AccessRule } from '../../../../common/decorators/access.decorators';
 import type { AppRequest } from '../../../../common/types/authenticated-request';
 import { conflict, forbidden } from '../../../../core/contracts/domain-error';
+import { holdsAnywhere } from '../../../../core/tenancy/tenant-access';
 import { AuthenticationService } from '../../application/authentication.service';
 import { AuthCookies } from '../cookies';
 
@@ -41,10 +42,16 @@ export class AccessGuard implements CanActivate {
       case 'user':
         return true;
       case 'tenant':
+      case 'location': {
         if (!auth.tenant) throw forbidden('TENANT_REQUIRED', 'Select an organization first');
         assertExpectedTenant(request, auth.tenant.scope.tenantId);
-        if (!auth.tenant.permissions.has(rule.permission)) throw denied();
+        const allowed =
+          rule.level === 'tenant'
+            ? auth.tenant.permissions.has(rule.permission)
+            : holdsAnywhere(auth.tenant, rule.permission);
+        if (!allowed) throw denied();
         return true;
+      }
       case 'platform':
         if (!auth.platformPermissions.has(rule.permission)) throw denied();
         return true;

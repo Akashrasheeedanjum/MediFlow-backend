@@ -2,7 +2,10 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AccessControlModule } from '../access-control/access-control.module';
 import { IdentityModule } from '../identity/identity.module';
+import { OrganizationModule } from '../organization/organization.module';
+import { PlatformModule } from '../platform/platform.module';
 import { AccessCatalogService } from './application/access-catalog.service';
+import { GrantLookup } from './application/grant-lookup.service';
 import { InvitationAcceptanceService } from './application/invitation-acceptance.service';
 import { InvitationService } from './application/invitation.service';
 import { MemberService } from './application/member.service';
@@ -33,12 +36,15 @@ import { TenantsController } from './presentation/controllers/v1/tenants.control
     ]),
     AccessControlModule,
     IdentityModule,
+    OrganizationModule,
+    PlatformModule,
   ],
   controllers: [TenantsController, TenantController, PlatformController],
   providers: [
     { provide: TenantRepository, useClass: MongoTenantRepository },
     { provide: InvitationRepository, useClass: MongoInvitationRepository },
     AccessCatalogService,
+    GrantLookup,
     InvitationAcceptanceService,
     InvitationService,
     MemberService,
@@ -47,6 +53,6 @@ import { TenantsController } from './presentation/controllers/v1/tenants.control
     TenantAccessService,
     TenantProvisioningService,
   ],
-  exports: [AccessCatalogService, TenantAccessService],
+  exports: [AccessCatalogService, InvitationAcceptanceService, TenantAccessService],
 })
 export class TenancyModule {}

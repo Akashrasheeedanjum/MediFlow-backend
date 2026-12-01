@@ -20,10 +20,14 @@
 
 **Reset a password.** Request → email with a token, valid for 30 minutes → new password → all sessions end.
 
-## Next, not built
+**Platform admin creates a pharmacy.** Name, short name and the admin's email → an empty company with its roles → invitation → the admin opens the link, creates an account or signs in, accepts → becomes Company Owner → creates branches → invites staff. Until then the invitation can be replaced, afterwards the platform cannot add anyone.
 
-**Platform admin creates a pharmacy** (waits for a decision, see [DECISIONS.md](DECISIONS.md)). Enter company and the admin's email → company with its roles is created → invitation to the admin → the admin accepts and becomes owner → creates branches → invites staff.
+**First platform admin.** `pnpm admin:create` on the server → email with a link → the person sets a password.
 
-**Branches.** Company Owner or Admin creates branches and warehouses → assigns managers and staff → staff see only their branches.
+**Branch staff.** Invitation with roles per location → the person sees only those locations and their employees.
+
+**Self-registration**, when switched on. Register → verify → create company → usable at once, or pending until the platform approves it.
+
+## Later
 
 The workflows of later modules (stock, purchasing, POS, returns, orders) are described in the product analysis, `docs/product/BUSINESS-WORKFLOWS.md`, outside this repository.

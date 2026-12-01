@@ -41,20 +41,20 @@ describe('tenant isolation in the data layer', () => {
     });
 
     it('cannot read or change another tenant’s memberships', async () => {
-      const member = await members().activate(a, id(), [id()]);
+      const member = await members().activate(a, id(), [{ roleId: id(), locationId: null }]);
       expect(await members().findById(b, member.id)).toBeNull();
       expect(await members().findByUser(b, member.userId)).toBeNull();
       expect((await members().page(b, page)).total).toBe(0);
-      expect(await members().setRoles(b, member.id, [])).toBeNull();
+      expect(await members().setAssignments(b, member.id, [])).toBeNull();
       expect(await members().revoke(b, member.id)).toBe(false);
-      expect(await members().countActiveWithRole(b, member.roleIds[0]!)).toBe(0);
+      expect(await members().countActiveWithRole(b, member.assignments[0]!.roleId)).toBe(0);
       expect(await members().findById(a, member.id)).toEqual(member);
     });
 
     it('cannot read or close another tenant’s invitations', async () => {
       const invitation = await invitations().replacePending(a, {
         email: 'x@example.test',
-        roleIds: [],
+        assignments: [],
         tokenHash: id(),
         expiresAt: new Date(Date.now() + 60_000),
         invitedBy: id(),
@@ -102,55 +102,61 @@ describe('tenant isolation in the data layer', () => {
   describe('schema guard, when a repository is bypassed', () => {
     const tenantId = new Types.ObjectId(a.tenantId);
 
-    describe.each(['Role', 'Membership', 'Invitation', 'AuditLog'])('%s', (name) => {
-      const m = () => db.connection.model<Record<string, unknown>>(name);
-      const _id = new Types.ObjectId();
+    describe.each(['Role', 'Membership', 'Invitation', 'AuditLog', 'Location', 'Employee'])(
+      '%s',
+      (name) => {
+        const m = () => db.connection.model<Record<string, unknown>>(name);
+        const _id = new Types.ObjectId();
 
-      it.each<[string, () => unknown]>([
-        ['find', () => m().find({})],
-        ['find by $ne', () => m().find({ tenantId: { $ne: null } })],
-        ['find by $in', () => m().find({ tenantId: { $in: [tenantId] } })],
-        ['find inside $or', () => m().find({ $or: [{ tenantId }, {}] })],
-        ['findOne', () => m().findOne({ _id })],
-        ['findById', () => m().findById(_id)],
-        ['exists', () => m().exists({ _id })],
-        ['countDocuments', () => m().countDocuments({})],
-        ['estimatedDocumentCount', () => m().estimatedDocumentCount()],
-        ['distinct', () => m().distinct('_id')],
-        ['updateOne', () => m().updateOne({ _id }, { $set: {} })],
-        ['updateMany', () => m().updateMany({}, { $set: {} })],
-        ['replaceOne', () => m().replaceOne({ _id }, {})],
-        ['findOneAndUpdate', () => m().findOneAndUpdate({ _id }, { $set: {} })],
-        ['findByIdAndDelete', () => m().findByIdAndDelete(_id)],
-        ['findOneAndReplace', () => m().findOneAndReplace({ _id }, {})],
-        ['deleteOne', () => m().deleteOne({ _id })],
-        ['deleteMany', () => m().deleteMany({})],
-        ['aggregate', () => m().aggregate([{ $match: {} }])],
-        [
-          'aggregate with $lookup',
-          () =>
-            m().aggregate([
-              { $match: { tenantId } },
-              { $lookup: { from: 'roles', pipeline: [], as: 'r' } },
-            ]),
-        ],
-        ['bulkWrite', () => m().bulkWrite([{ deleteMany: { filter: {} } }] as never)],
-      ])('blocks unscoped %s', async (_op, run) => {
-        await expect(async () => await run()).rejects.toThrow(/Tenant isolation|append-only/);
-      });
+        it.each<[string, () => unknown]>([
+          ['find', () => m().find({})],
+          ['find by $ne', () => m().find({ tenantId: { $ne: null } })],
+          ['find by $in', () => m().find({ tenantId: { $in: [tenantId] } })],
+          ['find inside $or', () => m().find({ $or: [{ tenantId }, {}] })],
+          ['findOne', () => m().findOne({ _id })],
+          ['findById', () => m().findById(_id)],
+          ['exists', () => m().exists({ _id })],
+          ['countDocuments', () => m().countDocuments({})],
+          ['estimatedDocumentCount', () => m().estimatedDocumentCount()],
+          ['distinct', () => m().distinct('_id')],
+          ['updateOne', () => m().updateOne({ _id }, { $set: {} })],
+          ['updateMany', () => m().updateMany({}, { $set: {} })],
+          ['replaceOne', () => m().replaceOne({ _id }, {})],
+          ['findOneAndUpdate', () => m().findOneAndUpdate({ _id }, { $set: {} })],
+          ['findByIdAndDelete', () => m().findByIdAndDelete(_id)],
+          ['findOneAndReplace', () => m().findOneAndReplace({ _id }, {})],
+          ['deleteOne', () => m().deleteOne({ _id })],
+          ['deleteMany', () => m().deleteMany({})],
+          ['aggregate', () => m().aggregate([{ $match: {} }])],
+          [
+            'aggregate with $lookup',
+            () =>
+              m().aggregate([
+                { $match: { tenantId } },
+                { $lookup: { from: 'roles', pipeline: [], as: 'r' } },
+              ]),
+          ],
+          ['bulkWrite', () => m().bulkWrite([{ deleteMany: { filter: {} } }] as never)],
+        ])('blocks unscoped %s', async (_op, run) => {
+          await expect(async () => await run()).rejects.toThrow(/Tenant isolation|append-only/);
+        });
 
-      it('blocks moving a record to another tenant', async () => {
-        const update = { $set: { tenantId: new Types.ObjectId(b.tenantId) } };
-        await expect(async () => await m().updateOne({ tenantId, _id }, update)).rejects.toThrow(
-          /tenantId cannot be changed|append-only/,
-        );
-      });
-    });
+        it('blocks moving a record to another tenant', async () => {
+          const update = { $set: { tenantId: new Types.ObjectId(b.tenantId) } };
+          await expect(async () => await m().updateOne({ tenantId, _id }, update)).rejects.toThrow(
+            /tenantId cannot be changed|append-only/,
+          );
+        });
+      },
+    );
 
-    it.each(['Membership', 'Invitation'])('%s rejects a null tenant', async (name) => {
-      const query = async () => await db.connection.model(name).find({ tenantId: null });
-      await expect(query).rejects.toThrow('Tenant isolation');
-    });
+    it.each(['Membership', 'Invitation', 'Location', 'Employee'])(
+      '%s rejects a null tenant',
+      async (name) => {
+        const query = async () => await db.connection.model(name).find({ tenantId: null });
+        await expect(query).rejects.toThrow('Tenant isolation');
+      },
+    );
 
     it('audit records cannot be changed or deleted even with a scope', async () => {
       const logs = db.connection.model<Record<string, unknown>>('AuditLog');

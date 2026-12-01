@@ -15,16 +15,20 @@ import { IdPipe } from '../../../../../common/pipes/object-id.pipe';
 import type { AppRequest, AuthContext } from '../../../../../common/types/authenticated-request';
 import { unauthenticated } from '../../../../../core/contracts/domain-error';
 import { UserRepository } from '../../../../identity/domain/repositories/user.repository';
+import { PlatformSettingsService } from '../../../../platform/application/platform-settings.service';
 import { AccountService } from '../../../application/account.service';
 import { SessionService } from '../../../application/session.service';
 import { AuthCookies } from '../../cookies';
 import { CsrfService } from '../../csrf.service';
 import {
+  AcceptAsNewUserDto,
   CsrfTokenDto,
   ForgotPasswordDto,
+  InvitationPreviewDto,
   LoginDto,
   MeDto,
   RegisterDto,
+  RegistrationStatusDto,
   ResetPasswordDto,
   SelectTenantDto,
   SessionDto,
@@ -44,6 +48,7 @@ export class AuthController {
     private readonly users: UserRepository,
     private readonly cookies: AuthCookies,
     private readonly csrf: CsrfService,
+    private readonly settings: PlatformSettingsService,
   ) {}
 
   @Public()
@@ -76,6 +81,39 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<UserDto> {
     const { user, tokens } = await this.accounts.login(body, meta);
+    this.cookies.setTokens(res, tokens);
+    this.cookies.setCsrf(res, this.csrf.createNonce());
+    const { id, email, displayName, emailVerified } = user;
+    return { id, email, displayName, emailVerified };
+  }
+
+  @Public()
+  @Get('registration')
+  @ApiEnvelope(RegistrationStatusDto)
+  async registration(): Promise<RegistrationStatusDto> {
+    const { selfRegistration } = await this.settings.get();
+    return { selfRegistration };
+  }
+
+  /** POST, so that the secret token does not end up in addresses and logs. */
+  @Public()
+  @AuthRateLimited()
+  @Post('invitations/preview')
+  @ApiEnvelope(InvitationPreviewDto)
+  previewInvitation(@Body() body: TokenDto): Promise<InvitationPreviewDto> {
+    return this.accounts.previewInvitation(body.token);
+  }
+
+  @Public()
+  @AuthRateLimited()
+  @Post('invitations/accept')
+  @ApiEnvelope(UserDto, 'object', 201)
+  async acceptInvitation(
+    @Body() body: AcceptAsNewUserDto,
+    @ReqMeta() meta: RequestMeta,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UserDto> {
+    const { user, tokens } = await this.accounts.acceptInvitationAsNewUser(body, meta);
     this.cookies.setTokens(res, tokens);
     this.cookies.setCsrf(res, this.csrf.createNonce());
     const { id, email, displayName, emailVerified } = user;
@@ -129,6 +167,10 @@ export class AuthController {
         tenantId: auth.tenant.scope.tenantId,
         isOwner: auth.tenant.isOwner,
         permissions: [...auth.tenant.permissions],
+        locations: [...auth.tenant.locations].map(([locationId, permissions]) => ({
+          locationId,
+          permissions: [...permissions],
+        })),
       },
       platformPermissions: [...auth.platformPermissions],
     };

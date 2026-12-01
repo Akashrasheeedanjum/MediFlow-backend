@@ -67,6 +67,29 @@ export class ResetPasswordDto extends TokenDto {
   newPassword: string;
 }
 
+export class AcceptAsNewUserDto extends TokenDto {
+  @ApiProperty({ minLength: 12, maxLength: 128 })
+  @IsString()
+  @Length(12, 128)
+  password: string;
+
+  @ApiProperty({ minLength: 1, maxLength: 100 })
+  @Transform(trim)
+  @IsString()
+  @Length(1, 100)
+  displayName: string;
+}
+
+export class InvitationPreviewDto {
+  @ApiProperty() companyName: string;
+  @ApiProperty() email: string;
+  @ApiProperty() accountExists: boolean;
+}
+
+export class RegistrationStatusDto {
+  @ApiProperty() selfRegistration: boolean;
+}
+
 export class SelectTenantDto {
   @ApiProperty({ type: String, nullable: true, description: 'null leaves the organization' })
   @ValidateIf((dto: SelectTenantDto) => dto.tenantId !== null)
@@ -86,10 +109,17 @@ export class UserDto {
   @ApiProperty() emailVerified: boolean;
 }
 
+export class LocationPermissionsDto {
+  @ApiProperty() locationId: string;
+  @ApiProperty({ type: [String] }) permissions: string[];
+}
+
 export class ActiveTenantDto {
   @ApiProperty() tenantId: string;
   @ApiProperty() isOwner: boolean;
-  @ApiProperty({ type: [String] }) permissions: string[];
+  @ApiProperty({ type: [String], description: 'In the whole company' }) permissions: string[];
+  @ApiProperty({ type: [LocationPermissionsDto], description: 'Additionally at single locations' })
+  locations: LocationPermissionsDto[];
 }
 
 export class MeDto {

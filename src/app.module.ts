@@ -15,6 +15,9 @@ import { AccessControlModule } from './modules/access-control/access-control.mod
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { IdentityModule } from './modules/identity/identity.module';
+import { OrganizationModule } from './modules/organization/organization.module';
+import { PlatformModule } from './modules/platform/platform.module';
+import { StorageModule } from './infrastructure/storage/storage.module';
 import { TenancyModule } from './modules/tenancy/tenancy.module';
 
 @Module({
@@ -36,9 +39,12 @@ import { TenancyModule } from './modules/tenancy/tenancy.module';
     }),
     DatabaseModule,
     MailModule,
+    StorageModule,
     AuditModule,
     IdentityModule,
     AccessControlModule,
+    OrganizationModule,
+    PlatformModule,
     TenancyModule,
     AuthModule,
   ],

@@ -85,8 +85,10 @@ export class SessionService {
     tenantId: string | null,
     client: ClientInfo,
   ): Promise<string> {
-    if (tenantId !== null && !(await this.tenantAccess.resolve(userId, tenantId))) {
-      throw notFound('Tenant');
+    if (tenantId !== null) {
+      const user = await this.users.findById(userId);
+      const access = await this.tenantAccess.resolve(userId, tenantId);
+      if (!user || user.platformRoleIds.length > 0 || !access) throw notFound('Tenant');
     }
     const session = await this.sessions.setActiveTenant(sessionId, userId, tenantId, new Date());
     if (!session) throw unauthenticated();

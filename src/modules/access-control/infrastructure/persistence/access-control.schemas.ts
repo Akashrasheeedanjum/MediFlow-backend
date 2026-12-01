@@ -2,6 +2,8 @@ import { Schema, type Types } from 'mongoose';
 import { schemaOptions } from '../../../../infrastructure/database/models/schema.util';
 import { tenantOwned } from '../../../../infrastructure/database/models/tenant-owned.plugin';
 
+import { assignmentSchema, type AssignmentRecord } from './assignment';
+
 export interface RoleRecord {
   tenantId: Types.ObjectId | null;
   key: string;
@@ -18,7 +20,7 @@ export interface PermissionRecord {
 export interface MembershipRecord {
   tenantId: Types.ObjectId;
   userId: Types.ObjectId;
-  roleIds: Types.ObjectId[];
+  assignments: AssignmentRecord[];
   status: 'active' | 'revoked';
 }
 
@@ -51,7 +53,7 @@ permissionSchema.index({ key: 1 }, { unique: true });
 export const membershipSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, required: true, immutable: true },
-    roleIds: { type: [Schema.Types.ObjectId], required: true },
+    assignments: { type: [assignmentSchema], required: true },
     status: { type: String, enum: ['active', 'revoked'], default: 'active', required: true },
   },
   schemaOptions('memberships'),
@@ -59,5 +61,5 @@ export const membershipSchema = new Schema(
 tenantOwned(membershipSchema);
 membershipSchema.index({ tenantId: 1, userId: 1 }, { unique: true });
 membershipSchema.index({ tenantId: 1, status: 1, createdAt: -1 });
-membershipSchema.index({ tenantId: 1, roleIds: 1, status: 1 });
+membershipSchema.index({ tenantId: 1, 'assignments.roleId': 1, status: 1 });
 membershipSchema.index({ userId: 1, status: 1 });

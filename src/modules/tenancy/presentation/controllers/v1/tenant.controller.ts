@@ -4,6 +4,7 @@ import {
   CurrentTenant,
   CurrentUser,
   ReqMeta,
+  RequireLocationPermission,
   RequireTenantPermission,
   type RequestMeta,
 } from '../../../../../common/decorators/access.decorators';
@@ -11,6 +12,8 @@ import { ApiEnvelope } from '../../../../../common/decorators/api-envelope.decor
 import { StatusDto } from '../../../../../common/dto/envelope.dto';
 import { IdPipe } from '../../../../../common/pipes/object-id.pipe';
 import type { AuthContext } from '../../../../../common/types/authenticated-request';
+import { toTenantActor } from '../../../../../common/utils/request-actor';
+import { toPage } from '../../../../../common/utils/to-page';
 import { notFound } from '../../../../../core/contracts/domain-error';
 import type { TenantAccess } from '../../../../../core/tenancy/tenant-access';
 import { PERMISSION } from '../../../../access-control/domain/constants/permission-catalog';
@@ -30,19 +33,11 @@ import {
   MemberPageQueryDto,
   PermissionDto,
   RoleDto,
-  RoleIdsDto,
+  AssignmentsDto,
   TenantDto,
   UpdateRoleDto,
 } from '../../dto/tenancy.dto';
-import {
-  toAuditDto,
-  toInvitationDto,
-  toMemberDto,
-  toPage,
-  toRoleDto,
-  toTenantActor,
-  toTenantDto,
-} from '../../mappers';
+import { toAuditDto, toInvitationDto, toMemberDto, toRoleDto, toTenantDto } from '../../mappers';
 
 const OK: StatusDto = { status: 'ok' };
 
@@ -58,7 +53,7 @@ export class TenantController {
     private readonly audit: AuditLog,
   ) {}
 
-  @RequireTenantPermission(PERMISSION.tenantRead)
+  @RequireLocationPermission(PERMISSION.tenantRead)
   @Get()
   @ApiEnvelope(TenantDto)
   async current(@CurrentTenant() { scope }: TenantAccess): Promise<TenantDto> {
@@ -79,11 +74,11 @@ export class TenantController {
   @ApiEnvelope(StatusDto)
   async setMemberRoles(
     @Param('id', IdPipe) id: string,
-    @Body() body: RoleIdsDto,
+    @Body() body: AssignmentsDto,
     @CurrentUser() auth: AuthContext,
     @ReqMeta() meta: RequestMeta,
   ): Promise<StatusDto> {
-    await this.members.setRoles(toTenantActor(auth, meta), id, body.roleIds);
+    await this.members.setAssignments(toTenantActor(auth, meta), id, body.assignments);
     return OK;
   }
 

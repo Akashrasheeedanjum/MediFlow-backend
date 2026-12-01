@@ -11,6 +11,8 @@ export interface NewUser {
   email: string;
   displayName: string;
   passwordHash: string;
+  /** Only when the address has been proven already. */
+  emailVerified?: boolean;
 }
 
 export const normalizeEmail = (email: string) => email.trim().toLowerCase();

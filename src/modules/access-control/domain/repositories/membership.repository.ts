@@ -1,6 +1,6 @@
 import type { Page, PageQuery } from '../../../../core/contracts/pagination';
 import type { TenantScope } from '../../../../core/tenancy/tenant-scope';
-import type { Membership } from '../entities/membership';
+import type { Membership, RoleAssignment } from '../entities/membership';
 
 export abstract class TenantMembershipRepository {
   abstract page(
@@ -14,12 +14,12 @@ export abstract class TenantMembershipRepository {
   abstract activate(
     scope: TenantScope,
     userId: string,
-    roleIds: readonly string[],
+    assignments: readonly RoleAssignment[],
   ): Promise<Membership>;
-  abstract setRoles(
+  abstract setAssignments(
     scope: TenantScope,
     id: string,
-    roleIds: readonly string[],
+    assignments: readonly RoleAssignment[],
   ): Promise<Membership | null>;
   abstract revoke(scope: TenantScope, id: string): Promise<boolean>;
   abstract countActiveWithRole(scope: TenantScope, roleId: string): Promise<number>;

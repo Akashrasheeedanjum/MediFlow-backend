@@ -8,54 +8,46 @@ Platform Super Admin        manages the list of companies
       └── Branch            planned: roles limited to branches
 ```
 
-## Today in the code
+## Platform
 
-### Platform
+| Role                 | Permissions                                                                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------------- |
+| Platform Super Admin | `platform.tenants.read`, `platform.tenants.manage`, `platform.settings.manage`, `platform.audit.read` |
 
-| Role        | Permissions                                                               |
-| ----------- | ------------------------------------------------------------------------- |
-| Super Admin | `platform.tenants.read`, `platform.tenants.manage`, `platform.audit.read` |
+Created on the server with `pnpm admin:create <email> "<name>"`, or granted to an existing verified account with `pnpm admin:grant <email>`. A member of a company cannot become one, and a platform account cannot join a company.
 
-Granted only on the server with `pnpm admin:grant <email>`, to an existing user with a verified email. It gives no access to a company's internal data.
+## Company
 
-### Company
+| Permission                                       | Owner | Company Admin | Branch Manager | Other roles |
+| ------------------------------------------------ | ----- | ------------- | -------------- | ----------- |
+| `tenant.read` View the company                   | ✅    | ✅            | ✅             | ✅          |
+| `locations.read` View branches and warehouses    | ✅    | ✅            | ✅             | ✅          |
+| `locations.manage` Create, edit, deactivate them | ✅    | ✅            |                |             |
+| `employees.read`, `employees.manage`             | ✅    | ✅            | ✅             |             |
+| `members.read`, `members.manage`                 | ✅    | ✅            |                |             |
+| `invitations.manage`                             | ✅    | ✅            |                |             |
+| `roles.read`, `roles.manage`                     | ✅    | ✅            |                |             |
+| `audit.read`                                     | ✅    | ✅            |                |             |
 
-| Permission                                | Owner | Admin | Manager | Staff | Viewer |
-| ----------------------------------------- | ----- | ----- | ------- | ----- | ------ |
-| `tenant.read` View the company            | ✅    | ✅    | ✅      | ✅    | ✅     |
-| `members.read` View members               | ✅    | ✅    | ✅      | ✅    |        |
-| `members.manage` Change or remove members | ✅    | ✅    |         |       |        |
-| `invitations.manage` Invite people        | ✅    | ✅    | ✅      |       |        |
-| `roles.read` View roles                   | ✅    | ✅    | ✅      |       |        |
-| `roles.manage` Create and edit roles      | ✅    | ✅    |         |       |        |
-| `audit.read` View the audit log           | ✅    | ✅    |         |       |        |
+Other roles: Pharmacist, Cashier, Inventory Manager, Procurement Manager, Accountant, Marketing Manager, Website Manager. They get their own permissions together with their modules.
 
-These are the starting roles of a new company. Its own copy is data: every role except Owner can be changed, and custom roles can be added.
+These are starting roles. A company's own copy is data: every role except Owner can be changed, and custom roles can be added. Companies that existed before phase 2b keep their old roles in addition.
 
-### Rules that always apply
+## Whole company or single branch
 
-1. Nobody can give, change or take away more access than they have.
-2. Only an owner can make, change or remove an owner.
+A role is assigned for the whole company or for one location. One person can have different roles at different locations.
+
+| Needs the permission company-wide      | Works with the permission at a branch |
+| -------------------------------------- | ------------------------------------- |
+| Members, invitations, roles, audit log | View the company                      |
+| Create or deactivate a location        | View and edit the branches concerned  |
+| Link an employee to a login            | View, create and edit employees there |
+
+## Rules that always apply
+
+1. Nobody can give, change or take away more access than they have at that place.
+2. Only an owner can make, change or remove an owner. Owners are always company-wide.
 3. The last owner cannot be removed.
 4. The owner role cannot be edited.
 5. A company role can never contain a platform permission.
-6. Changes take effect on the next request.
-
-## Planned (phase 2b)
-
-The ten agreed roles replace the five above. Custom roles stay.
-
-| Role                | Area                            | Limited to branches |
-| ------------------- | ------------------------------- | ------------------- |
-| Company Owner       | Everything in the company       | No                  |
-| Company Admin       | Everything except owner matters | No                  |
-| Branch Manager      | Operations and approvals        | Yes                 |
-| Pharmacist          | Sales, catalog, batches         | Yes                 |
-| Cashier             | POS and sales                   | Yes                 |
-| Inventory Manager   | Stock, batches, transfers       | Yes                 |
-| Procurement Manager | Suppliers and purchasing        | Yes                 |
-| Accountant          | Financial reports               | No                  |
-| Marketing Manager   | Promotions and loyalty          | Yes                 |
-| Website Manager     | Online store                    | Yes                 |
-
-The platform role is renamed to Platform Super Admin. The areas and branch limits are a proposal that may still be refined.
+6. Changes take effect on the next request. Roles at inactive locations give nothing.

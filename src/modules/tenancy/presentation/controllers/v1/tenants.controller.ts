@@ -12,7 +12,8 @@ import type { AuthContext } from '../../../../../common/types/authenticated-requ
 import { InvitationAcceptanceService } from '../../../application/invitation-acceptance.service';
 import { TenantProvisioningService } from '../../../application/tenant-provisioning.service';
 import { AcceptInvitationDto, CreateTenantDto, TenantDto } from '../../dto/tenancy.dto';
-import { toActor, toTenantDto } from '../../mappers';
+import { toActor } from '../../../../../common/utils/request-actor';
+import { toTenantDto } from '../../mappers';
 
 /** What a signed-in user can do before selecting an organization. */
 @ApiTags('tenants')

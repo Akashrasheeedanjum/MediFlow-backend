@@ -5,7 +5,7 @@ import { TransactionRunner } from '../../../core/contracts/transaction-runner';
 import { AuditLog } from '../../audit/domain/audit-log';
 import type { Tenant } from '../domain/entities/tenant';
 import { TenantRepository } from '../domain/repositories/tenant.repository';
-import { auditEntry, type Actor } from './actor';
+import { auditEntry, type Actor } from '../../../core/tenancy/actor';
 
 /** Works on the tenant registry only. It never obtains a scope, so it cannot read tenant data. */
 @Injectable()

@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-01, after phase 2a.
+Last updated: 2026-12-02, after phase 2b.
 
 ## Legend
 
@@ -8,36 +8,37 @@ Last updated: 2026-12-01, after phase 2a.
 
 ## Modules
 
-| Module                                 | State | Done                                                                                          | Missing                                                 |
-| -------------------------------------- | ----- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Foundation                             | ✅    | Configuration, logging, errors, health, API contract, MongoDB, transactions, migrations       |                                                         |
-| Authentication                         | ✅    | Register, login, logout, refresh rotation, sessions, email verification, password reset, CSRF | Email provider                                          |
-| Tenant isolation                       | ✅    | Tenant scope, scoped repositories, schema guard, check for stale tabs                         |                                                         |
-| Companies                              | 🟡    | Create, list own, select, invitations, members                                                | Profile, branding, licence, onboarding steps, approval  |
-| Roles and permissions                  | 🟡    | Roles as data, custom roles, privilege checks, last-owner protection                          | The ten agreed default roles, branch scope              |
-| Platform administration                | 🟡    | List companies, suspend, reactivate, audit log                                                | Create a company and its first admin, approve companies |
-| Audit                                  | ✅    | Append-only log per company and for the platform                                              | Retention rule                                          |
-| Branches and warehouses                | ⬜    |                                                                                               | Everything, including branch isolation                  |
-| Employees                              | ⬜    |                                                                                               | Everything                                              |
-| Settings (tax, pricing, numbering)     | ⬜    |                                                                                               | Everything                                              |
-| Files, notifications, background jobs  | ⬜    |                                                                                               | Everything                                              |
-| Custom fields                          | ⬜    |                                                                                               | Everything                                              |
-| Catalog, inventory, batches, transfers | ⬜    |                                                                                               | Everything                                              |
-| Suppliers, purchasing, receiving       | ⬜    |                                                                                               | Everything                                              |
-| POS, sales, customers, returns         | ⬜    |                                                                                               | Everything                                              |
-| Promotions, loyalty, online store      | ⬜    |                                                                                               | Everything                                              |
-| Dashboard, reports                     | ⬜    |                                                                                               | Everything                                              |
+| Module                                 | State | Done                                                                                          | Missing                                      |
+| -------------------------------------- | ----- | --------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Foundation                             | ✅    | Configuration, logging, errors, health, API contract, MongoDB, transactions, migrations       |                                              |
+| Authentication                         | ✅    | Register, login, logout, refresh rotation, sessions, email verification, password reset, CSRF | Email provider                               |
+| Tenant isolation                       | ✅    | Tenant scope, scoped repositories, schema guard, check for stale tabs                         |                                              |
+| Companies                              | 🟡    | Create by platform or by owner, approval, select, invitations, members                        | Profile, branding, licence, onboarding steps |
+| Roles and permissions                  | ✅    | Ten default roles, custom roles, roles per branch, privilege checks, last-owner protection    | Permissions of later modules                 |
+| Platform administration                | ✅    | Create a pharmacy and invite its admin, approve, suspend, reactivate, settings, audit log     |                                              |
+| Audit                                  | ✅    | Append-only log per company and for the platform                                              | Retention rule                               |
+| Branches and warehouses                | ✅    | Locations with types, details, hours, status, branch access                                   | Branch isolation of later records            |
+| Employees                              | ✅    | Records with or without a login, limited by branch                                            |                                              |
+| Settings (tax, pricing, numbering)     | ⬜    |                                                                                               | Everything                                   |
+| Files, notifications, background jobs  | 🟡    | Contracts for mail and file storage                                                           | Providers, notifications, jobs               |
+| Custom fields                          | ⬜    |                                                                                               | Everything                                   |
+| Catalog, inventory, batches, transfers | ⬜    |                                                                                               | Everything                                   |
+| Suppliers, purchasing, receiving       | ⬜    |                                                                                               | Everything                                   |
+| POS, sales, customers, returns         | ⬜    |                                                                                               | Everything                                   |
+| Promotions, loyalty, online store      | ⬜    |                                                                                               | Everything                                   |
+| Dashboard, reports                     | ⬜    |                                                                                               | Everything                                   |
 
 ## Who can do what today
 
-| Action                            | Possible today                                        |
-| --------------------------------- | ----------------------------------------------------- |
-| Create a company                  | Any user with a verified email, who becomes its owner |
-| Create a company for someone else | Nobody. A platform admin cannot do this yet           |
-| Suspend or reactivate a company   | Platform Super Admin                                  |
-| See a company's internal data     | Its members only. A Platform Super Admin cannot       |
-| Become Platform Super Admin       | Only with `pnpm admin:grant <email>` on the server    |
-| Add people to a company           | Invitation by a member with that permission           |
+| Action                                  | Possible today                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------- |
+| Create a pharmacy                       | Platform Admin. Owners themselves only when self-registration is switched on          |
+| Assign the first Pharmacy Admin         | Platform Admin, by invitation, until the admin has joined                             |
+| Add people to a pharmacy                | Its own members with that permission, never the platform                              |
+| Suspend, reactivate, approve a pharmacy | Platform Admin                                                                        |
+| See a pharmacy's internal data          | Its members only                                                                      |
+| Create branches, warehouses, employees  | Its members with that permission                                                      |
+| Become Platform Admin                   | `pnpm admin:create` or `pnpm admin:grant` on the server; never a member of a pharmacy |
 
 Roles in detail: [ROLES.md](ROLES.md).
 
@@ -51,4 +52,4 @@ Roles in detail: [ROLES.md](ROLES.md).
 
 ## Tests
 
-Last run: unit 25, integration 113, E2E 80, all passed. They use a temporary local database. On Atlas only the connection, migration, seed, a read transaction and health were checked.
+Last run: unit 35, integration 169, E2E 131, all passed. They use a temporary local database. Migration 0002 has been applied to the development database on Atlas.

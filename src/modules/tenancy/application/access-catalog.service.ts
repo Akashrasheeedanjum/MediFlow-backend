@@ -36,7 +36,7 @@ export class AccessCatalogService {
   ensureSuperAdminRole(): Promise<Role> {
     return this.platformRoles.upsert({
       key: SUPER_ADMIN_ROLE_KEY,
-      name: 'Super Admin',
+      name: 'Platform Super Admin',
       permissions: PLATFORM_PERMISSIONS,
     });
   }

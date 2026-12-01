@@ -2,17 +2,24 @@ import { Schema, type Types } from 'mongoose';
 import { schemaOptions } from '../../../../infrastructure/database/models/schema.util';
 import { tenantOwned } from '../../../../infrastructure/database/models/tenant-owned.plugin';
 
+import {
+  assignmentSchema,
+  type AssignmentRecord,
+} from '../../../access-control/infrastructure/persistence/assignment';
+
 export interface TenantRecord {
   name: string;
   slug: string;
-  status: 'active' | 'suspended';
+  status: 'pending' | 'active' | 'suspended';
+  adminEmail: string;
+  ownerAssignedAt: Date | null;
   ownershipVersion: number;
 }
 
 export interface InvitationRecord {
   tenantId: Types.ObjectId;
   email: string;
-  roleIds: Types.ObjectId[];
+  assignments: AssignmentRecord[];
   tokenHash: string;
   status: 'pending' | 'accepted' | 'revoked';
   expiresAt: Date;
@@ -26,7 +33,9 @@ export const tenantSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
     slug: { type: String, required: true, match: /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])$/ },
-    status: { type: String, enum: ['active', 'suspended'], default: 'active', required: true },
+    status: { type: String, enum: ['pending', 'active', 'suspended'], required: true },
+    adminEmail: { type: String, default: '', lowercase: true, trim: true, maxlength: 254 },
+    ownerAssignedAt: { type: Date, default: null },
     ownershipVersion: { type: Number, default: 0 },
   },
   schemaOptions('tenants'),
@@ -37,7 +46,7 @@ tenantSchema.index({ status: 1, createdAt: -1 });
 export const invitationSchema = new Schema(
   {
     email: { type: String, required: true, lowercase: true, trim: true, maxlength: 254 },
-    roleIds: { type: [Schema.Types.ObjectId], required: true },
+    assignments: { type: [assignmentSchema], required: true },
     tokenHash: { type: String, required: true, select: false },
     status: { type: String, enum: ['pending', 'accepted', 'revoked'], default: 'pending' },
     expiresAt: { type: Date, required: true },

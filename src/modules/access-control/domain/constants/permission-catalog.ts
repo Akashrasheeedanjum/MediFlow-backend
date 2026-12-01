@@ -17,9 +17,14 @@ export const PERMISSION = {
   rolesManage: 'roles.manage',
   auditRead: 'audit.read',
   tenantRead: 'tenant.read',
+  locationsRead: 'locations.read',
+  locationsManage: 'locations.manage',
+  employeesRead: 'employees.read',
+  employeesManage: 'employees.manage',
   platformTenantsRead: 'platform.tenants.read',
   platformTenantsManage: 'platform.tenants.manage',
   platformAuditRead: 'platform.audit.read',
+  platformSettingsManage: 'platform.settings.manage',
 } as const;
 
 const tenant = (key: string, description: string): PermissionDefinition => ({
@@ -41,9 +46,14 @@ export const PERMISSION_CATALOG: readonly PermissionDefinition[] = [
   tenant(PERMISSION.rolesRead, 'View roles and permissions'),
   tenant(PERMISSION.rolesManage, 'Create, edit and delete roles'),
   tenant(PERMISSION.auditRead, 'View the organization audit log'),
+  tenant(PERMISSION.locationsRead, 'View branches and warehouses'),
+  tenant(PERMISSION.locationsManage, 'Create, edit and deactivate branches and warehouses'),
+  tenant(PERMISSION.employeesRead, 'View employees'),
+  tenant(PERMISSION.employeesManage, 'Create and edit employees'),
   platform(PERMISSION.platformTenantsRead, 'View tenants'),
-  platform(PERMISSION.platformTenantsManage, 'Suspend and reactivate tenants'),
+  platform(PERMISSION.platformTenantsManage, 'Create, approve, suspend and reactivate tenants'),
   platform(PERMISSION.platformAuditRead, 'View the platform audit log'),
+  platform(PERMISSION.platformSettingsManage, 'Change platform settings'),
 ];
 
 const keysOf = (scope: PermissionScope) =>
@@ -52,23 +62,32 @@ const keysOf = (scope: PermissionScope) =>
 export const TENANT_PERMISSIONS = keysOf('tenant');
 export const PLATFORM_PERMISSIONS = keysOf('platform');
 
-export const OWNER_ROLE_KEY = 'tenant-owner';
-export const SUPER_ADMIN_ROLE_KEY = 'super-admin';
+export const OWNER_ROLE_KEY = 'company-owner';
+export const SUPER_ADMIN_ROLE_KEY = 'platform-super-admin';
 
-/** Starting roles copied into each new tenant. After that, the tenant's copy is authoritative. */
-export const TENANT_ROLE_TEMPLATES = [
-  { key: OWNER_ROLE_KEY, name: 'Tenant Owner', permissions: TENANT_PERMISSIONS },
-  { key: 'tenant-admin', name: 'Tenant Admin', permissions: TENANT_PERMISSIONS },
+const BASIC = [PERMISSION.tenantRead, PERMISSION.locationsRead];
+
+/**
+ * Starting roles copied into each new tenant. After that, the tenant's copy is authoritative.
+ * Permissions of later modules are added together with those modules.
+ */
+export const TENANT_ROLE_TEMPLATES: readonly {
+  key: string;
+  name: string;
+  permissions: readonly string[];
+}[] = [
+  { key: OWNER_ROLE_KEY, name: 'Company Owner', permissions: TENANT_PERMISSIONS },
+  { key: 'company-admin', name: 'Company Admin', permissions: TENANT_PERMISSIONS },
   {
-    key: 'manager',
-    name: 'Manager',
-    permissions: [
-      PERMISSION.tenantRead,
-      PERMISSION.membersRead,
-      PERMISSION.invitationsManage,
-      PERMISSION.rolesRead,
-    ],
+    key: 'branch-manager',
+    name: 'Branch Manager',
+    permissions: [...BASIC, PERMISSION.employeesRead, PERMISSION.employeesManage],
   },
-  { key: 'staff', name: 'Staff', permissions: [PERMISSION.tenantRead, PERMISSION.membersRead] },
-  { key: 'viewer', name: 'Viewer', permissions: [PERMISSION.tenantRead] },
-] as const;
+  { key: 'pharmacist', name: 'Pharmacist', permissions: BASIC },
+  { key: 'cashier', name: 'Cashier', permissions: BASIC },
+  { key: 'inventory-manager', name: 'Inventory Manager', permissions: BASIC },
+  { key: 'procurement-manager', name: 'Procurement Manager', permissions: BASIC },
+  { key: 'accountant', name: 'Accountant', permissions: BASIC },
+  { key: 'marketing-manager', name: 'Marketing Manager', permissions: BASIC },
+  { key: 'website-manager', name: 'Website Manager', permissions: BASIC },
+];

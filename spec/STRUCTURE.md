@@ -20,6 +20,8 @@ MediFlow-backend/
 │       ├── auth/             login, sessions, tokens, CSRF, guards
 │       ├── access-control/   roles, permissions, memberships
 │       ├── tenancy/          companies, invitations, members, platform administration
+│       ├── organization/     locations and employees
+│       ├── platform/         platform settings
 │       └── audit/            append-only log
 └── test/                     unit, integration, e2e, config, utils
 ```
@@ -50,6 +52,8 @@ A module has only the layers it needs. ESLint checks these imports.
 | Second safety net in the schema       | `src/infrastructure/database/models/tenant-owned.plugin.ts`            |
 | Permissions and starting roles        | `src/modules/access-control/domain/constants/permission-catalog.ts`    |
 | Who may grant what                    | `src/modules/tenancy/application/role-policy.ts`                       |
+| Creating a pharmacy                   | `src/modules/tenancy/application/tenant-provisioning.service.ts`       |
+| Branch access                         | `src/core/tenancy/location-scope.ts`                                   |
 | Platform administration               | `src/modules/tenancy/application/platform-tenant.service.ts`           |
 | Environment variables                 | `src/config/validation/env.schema.ts`                                  |
 | Migrations                            | `src/infrastructure/database/migrations/migrations.ts`                 |

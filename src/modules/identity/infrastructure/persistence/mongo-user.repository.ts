@@ -24,8 +24,15 @@ export class MongoUserRepository extends UserRepository {
 
   async create(user: NewUser): Promise<User | null> {
     try {
-      const created = await this.users.create({ ...user, email: normalizeEmail(user.email) });
-      return toUser(created.toObject() as unknown as Stored<UserRecord>);
+      const { displayName, passwordHash, emailVerified } = user;
+      const values = {
+        email: normalizeEmail(user.email),
+        displayName,
+        passwordHash,
+        emailVerifiedAt: emailVerified ? new Date() : null,
+      };
+      const [created] = await this.users.create([values]);
+      return toUser(created!.toObject() as unknown as Stored<UserRecord>);
     } catch (error) {
       if (isDuplicateKey(error)) return null;
       throw error;

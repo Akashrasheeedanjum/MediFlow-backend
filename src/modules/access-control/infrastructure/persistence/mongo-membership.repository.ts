@@ -7,18 +7,19 @@ import type { Stored } from '../../../../infrastructure/database/models/schema.u
 import { allowCrossTenant } from '../../../../infrastructure/database/models/tenant-owned.plugin';
 import { oid } from '../../../../infrastructure/database/repositories/mongo.util';
 import { TenantScopedRepository } from '../../../../infrastructure/database/repositories/tenant-scoped.repository';
-import type { Membership } from '../../domain/entities/membership';
+import type { Membership, RoleAssignment } from '../../domain/entities/membership';
 import {
   MembershipDirectory,
   type TenantMembershipRepository,
 } from '../../domain/repositories/membership.repository';
+import { fromAssignments, toAssignments } from './assignment';
 import { MEMBERSHIP_MODEL, type MembershipRecord } from './access-control.schemas';
 
 const toMembership = (row: Stored<MembershipRecord>): Membership => ({
   id: row._id.toHexString(),
   tenantId: row.tenantId.toHexString(),
   userId: row.userId.toHexString(),
-  roleIds: row.roleIds.map((id) => id.toHexString()),
+  assignments: toAssignments(row.assignments),
   status: row.status,
   createdAt: row.createdAt,
 });
@@ -46,29 +47,31 @@ export class MongoTenantMembershipRepository
     return orNull(await this.findOneIn(scope, { userId: oid(userId) }));
   }
 
-  async activate(scope: TenantScope, userId: string, roleIds: readonly string[]) {
+  async activate(scope: TenantScope, userId: string, assignments: readonly RoleAssignment[]) {
     const row = await this.updateOneIn(
       scope,
       { userId: oid(userId) },
-      { status: 'active', roleIds: roleIds.map(oid) },
+      { status: 'active', assignments: fromAssignments(assignments) },
       true,
     );
     if (!row) throw new Error('Membership upsert returned nothing');
     return toMembership(row);
   }
 
-  async setRoles(scope: TenantScope, id: string, roleIds: readonly string[]) {
+  async setAssignments(scope: TenantScope, id: string, assignments: readonly RoleAssignment[]) {
     const where = { _id: oid(id), status: 'active' };
-    return orNull(await this.updateOneIn(scope, where, { roleIds: roleIds.map(oid) }));
+    return orNull(
+      await this.updateOneIn(scope, where, { assignments: fromAssignments(assignments) }),
+    );
   }
 
   async revoke(scope: TenantScope, id: string) {
     const where = { _id: oid(id), status: 'active' };
-    return (await this.updateOneIn(scope, where, { status: 'revoked', roleIds: [] })) !== null;
+    return (await this.updateOneIn(scope, where, { status: 'revoked', assignments: [] })) !== null;
   }
 
   countActiveWithRole(scope: TenantScope, roleId: string) {
-    return this.countIn(scope, { roleIds: oid(roleId), status: 'active' });
+    return this.countIn(scope, { 'assignments.roleId': oid(roleId), status: 'active' });
   }
 }
 

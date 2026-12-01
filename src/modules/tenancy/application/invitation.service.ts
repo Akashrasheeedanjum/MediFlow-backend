@@ -6,14 +6,14 @@ import { TransactionRunner } from '../../../core/contracts/transaction-runner';
 import { createOneTimeToken, hashToken } from '../../../core/security/one-time-token';
 import type { TenantScope } from '../../../core/tenancy/tenant-scope';
 import { TenantMembershipRepository } from '../../access-control/domain/repositories/membership.repository';
-import { TenantRoleRepository } from '../../access-control/domain/repositories/role.repository';
+import type { RoleAssignment } from '../../access-control/domain/entities/membership';
 import { AuditLog } from '../../audit/domain/audit-log';
 import { normalizeEmail } from '../../identity/domain/entities/user';
 import { UserRepository } from '../../identity/domain/repositories/user.repository';
 import type { Invitation } from '../domain/entities/tenant';
 import { InvitationRepository } from '../domain/repositories/tenant.repository';
-import { auditEntry, type TenantActor } from './actor';
-import { requireRoles } from './role-lookup';
+import { auditEntry, type TenantActor } from '../../../core/tenancy/actor';
+import { GrantLookup, toAssignments } from './grant-lookup.service';
 import { assertCanManage } from './role-policy';
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1_000;
@@ -26,7 +26,7 @@ export class InvitationService {
     private readonly transactions: TransactionRunner,
     private readonly invitations: InvitationRepository,
     private readonly memberships: TenantMembershipRepository,
-    private readonly roles: TenantRoleRepository,
+    private readonly grants: GrantLookup,
     private readonly users: UserRepository,
     private readonly mailer: Mailer,
     private readonly audit: AuditLog,
@@ -38,12 +38,12 @@ export class InvitationService {
 
   async create(
     actor: TenantActor,
-    input: { email: string; roleIds: readonly string[] },
+    input: { email: string; assignments: readonly RoleAssignment[] },
   ): Promise<Invitation> {
     const { scope } = actor.tenant;
     const email = normalizeEmail(input.email);
-    const roles = await requireRoles(this.roles, scope, input.roleIds);
-    assertCanManage(actor.tenant, roles);
+    const grants = await this.grants.require(scope, input.assignments);
+    assertCanManage(actor.tenant, grants);
 
     const user = await this.users.findByEmail(email);
     const membership = user && (await this.memberships.findByUser(scope, user.id));
@@ -55,7 +55,7 @@ export class InvitationService {
     const invitation = await this.transactions.run(async () => {
       const created = await this.invitations.replacePending(scope, {
         email,
-        roleIds: roles.map(({ id }) => id),
+        assignments: toAssignments(grants),
         tokenHash: hashToken(token),
         expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
         invitedBy: actor.userId,

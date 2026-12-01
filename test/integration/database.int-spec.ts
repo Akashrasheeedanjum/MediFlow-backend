@@ -29,9 +29,12 @@ describe('database', () => {
     const collections = await db.connection.db!.listCollections().toArray();
     expect(collections.map(({ name }) => name).sort()).toEqual([
       'audit_logs',
+      'employees',
       'invitations',
+      'locations',
       'memberships',
       'permissions',
+      'platform_settings',
       'refresh_sessions',
       'roles',
       'schema_migrations',
@@ -48,7 +51,13 @@ describe('database', () => {
     const email = 'rollback@example.test';
     const work = db.get(TransactionRunner).run(async () => {
       await newUser(email);
-      await db.get(TenantRepository).create({ name: 'Rollback', slug: 'rollback' });
+      await db.get(TenantRepository).create({
+        name: 'Rollback',
+        slug: 'rollback',
+        status: 'active',
+        adminEmail: '',
+        ownerAssignedAt: null,
+      });
       throw new Error('abort');
     });
     await expect(work).rejects.toThrow('abort');
@@ -85,9 +94,9 @@ describe('database', () => {
   it('keeps one membership per user and tenant, and lets a user join several tenants', async () => {
     const memberships = db.get(TenantMembershipRepository);
     const [a, b, userId] = [issueTenantScope(id()), issueTenantScope(id()), id()];
-    const first = await memberships.activate(a, userId, [id()]);
-    const again = await memberships.activate(a, userId, [id()]);
-    const other = await memberships.activate(b, userId, [id()]);
+    const first = await memberships.activate(a, userId, [{ roleId: id(), locationId: null }]);
+    const again = await memberships.activate(a, userId, [{ roleId: id(), locationId: null }]);
+    const other = await memberships.activate(b, userId, [{ roleId: id(), locationId: null }]);
     expect(again.id).toBe(first.id);
     expect(other.id).not.toBe(first.id);
   });

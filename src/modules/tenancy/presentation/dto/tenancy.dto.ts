@@ -1,9 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsEmail,
   IsIn,
   IsOptional,
@@ -11,6 +12,8 @@ import {
   Length,
   Matches,
   MaxLength,
+  ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 import { PageQueryDto } from '../../../../common/dto/page-query.dto';
 
@@ -30,17 +33,28 @@ export class CreateTenantDto {
   slug: string;
 }
 
-export class RoleIdsDto {
-  @ApiProperty({ type: [String], minItems: 1, maxItems: 20 })
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(20)
-  @IsString({ each: true })
-  @Matches(OBJECT_ID, { each: true })
-  roleIds: string[];
+export class RoleAssignmentDto {
+  @ApiProperty()
+  @Matches(OBJECT_ID)
+  roleId: string;
+
+  @ApiProperty({ type: String, nullable: true, description: 'null means the whole company' })
+  @ValidateIf((dto: RoleAssignmentDto) => dto.locationId !== null)
+  @Matches(OBJECT_ID)
+  locationId: string | null;
 }
 
-export class CreateInvitationDto extends RoleIdsDto {
+export class AssignmentsDto {
+  @ApiProperty({ type: [RoleAssignmentDto], minItems: 1, maxItems: 100 })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => RoleAssignmentDto)
+  assignments: RoleAssignmentDto[];
+}
+
+export class CreateInvitationDto extends AssignmentsDto {
   @ApiProperty({ format: 'email', maxLength: 254 })
   @Transform(trim)
   @IsEmail()
@@ -111,18 +125,45 @@ export class TenantPageQueryDto extends PageQueryDto {
   @IsIn(['createdAt', 'name'])
   sortBy: 'createdAt' | 'name' = 'createdAt';
 
-  @ApiPropertyOptional({ enum: ['active', 'suspended'] })
+  @ApiPropertyOptional({ enum: ['pending', 'active', 'suspended'] })
   @IsOptional()
-  @IsIn(['active', 'suspended'])
-  status?: 'active' | 'suspended';
+  @IsIn(['pending', 'active', 'suspended'])
+  status?: 'pending' | 'active' | 'suspended';
 }
 
 export class TenantDto {
   @ApiProperty() id: string;
   @ApiProperty() name: string;
   @ApiProperty() slug: string;
-  @ApiProperty({ enum: ['active', 'suspended'] }) status: string;
+  @ApiProperty({ enum: ['pending', 'active', 'suspended'] })
+  status: 'pending' | 'active' | 'suspended';
   @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;
+}
+
+export class PlatformTenantDto extends TenantDto {
+  @ApiProperty() adminEmail: string;
+  @ApiProperty() adminJoined: boolean;
+}
+
+export class AdminEmailDto {
+  @ApiProperty({ format: 'email', maxLength: 254 })
+  @Transform(trim)
+  @IsEmail()
+  @MaxLength(254)
+  adminEmail: string;
+}
+
+export class CreatePlatformTenantDto extends CreateTenantDto {
+  @ApiProperty({ format: 'email', maxLength: 254 })
+  @Transform(trim)
+  @IsEmail()
+  @MaxLength(254)
+  adminEmail: string;
+}
+
+export class PlatformSettingsDto {
+  @ApiProperty() @IsBoolean() selfRegistration: boolean;
+  @ApiProperty() @IsBoolean() requireApproval: boolean;
 }
 
 export class MemberUserDto {
@@ -133,7 +174,7 @@ export class MemberUserDto {
 export class MemberDto {
   @ApiProperty() id: string;
   @ApiProperty() userId: string;
-  @ApiProperty({ type: [String] }) roleIds: string[];
+  @ApiProperty({ type: [RoleAssignmentDto] }) assignments: RoleAssignmentDto[];
   @ApiProperty({ enum: ['active', 'revoked'] }) status: string;
   @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;
   @ApiProperty({ type: MemberUserDto, nullable: true }) user: MemberUserDto | null;
@@ -142,7 +183,7 @@ export class MemberDto {
 export class InvitationDto {
   @ApiProperty() id: string;
   @ApiProperty() email: string;
-  @ApiProperty({ type: [String] }) roleIds: string[];
+  @ApiProperty({ type: [RoleAssignmentDto] }) assignments: RoleAssignmentDto[];
   @ApiProperty({ enum: ['pending', 'accepted', 'revoked'] }) status: string;
   @ApiProperty({ type: String, format: 'date-time' }) expiresAt: Date;
   @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;

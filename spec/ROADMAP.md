@@ -1,18 +1,32 @@
 # Roadmap
 
-| Phase | Content                                                                                                                                            | State   |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 1     | Foundation, authentication, tenancy                                                                                                                | ✅      |
-| 2a    | Frontend only: design system, shell, sign-in, company selection                                                                                    | ✅      |
-| 2b    | Branches, warehouses, branch access, employees, ten roles, platform company management and approval, adapters for email and files, background jobs | ⬜ next |
-| 2c    | Settings core: currency, time zone, tax, document numbers                                                                                          | ⬜      |
-| 2d    | Storage and API for custom fields                                                                                                                  | ⬜      |
-| 3     | Products and inventory                                                                                                                             | ⬜      |
-| 4     | Suppliers and purchasing                                                                                                                           | ⬜      |
-| 5     | POS and sales                                                                                                                                      | ⬜      |
-| 6     | Online store and marketing                                                                                                                         | ⬜      |
-| 7     | Dashboard, reports, form builder                                                                                                                   | ⬜      |
-| 8     | Hardening and release                                                                                                                              | ⬜      |
+| Phase | Content                                                                       | State   |
+| ----- | ----------------------------------------------------------------------------- | ------- |
+| 1     | Foundation, authentication, tenancy                                           | ✅      |
+| 2a    | Frontend only: design system, shell, sign-in, company selection               | ✅      |
+| 2b    | Platform administration, roles, locations, branch access, employees, adapters | ✅      |
+| 2c    | Settings core: currency, time zone, tax, document numbers                     | ⬜ next |
+| 2d    | Storage and API for custom fields                                             | ⬜      |
+| 3     | Products and inventory                                                        | ⬜      |
+| 4     | Suppliers and purchasing                                                      | ⬜      |
+| 5     | POS and sales                                                                 | ⬜      |
+| 6     | Online store and marketing                                                    | ⬜      |
+| 7     | Dashboard, reports, form builder                                              | ⬜      |
+| 8     | Hardening and release                                                         | ⬜      |
+
+## Steps of phase 2b
+
+| Step | Content                                                                   | Backend | Frontend         |
+| ---- | ------------------------------------------------------------------------- | ------- | ---------------- |
+| 0    | Architecture documents                                                    | ✅      | ✅               |
+| 1    | Platform boundary, creating a pharmacy, invitation of its admin, settings | ✅      | ✅               |
+| 2    | Password reset and invitation pages                                       | ✅      | ✅               |
+| 3    | Ten roles and the migration of existing data                              | ✅      | no screen needed |
+| 4    | Locations                                                                 | ✅      | ✅               |
+| 5    | Roles per branch, branch access                                           | ✅      | ✅               |
+| 6    | Employees                                                                 | ✅      | ✅               |
+| 7    | Mail and file storage contracts                                           | ✅      | no screen needed |
+| 8    | Screens for members, invitations, roles; branch selector                  | ✅      | ✅               |
 
 ## How to continue
 

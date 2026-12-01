@@ -15,6 +15,7 @@
     "start:prod": "node dist/main",
     "db:migrate": "node dist/cli migrate",
     "db:seed": "node dist/cli seed",
+    "admin:create": "node dist/cli create-admin",
     "admin:grant": "node dist/cli grant-super-admin",
     "openapi:export": "node dist/openapi-export",
     "typecheck": "tsc --noEmit",

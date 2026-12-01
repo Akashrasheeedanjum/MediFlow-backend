@@ -1,6 +1,14 @@
 import { AccessCatalogService } from '../../src/modules/tenancy/application/access-catalog.service';
 import { UserRepository } from '../../src/modules/identity/domain/repositories/user.repository';
-import { createApiContext, createTenant, type ApiContext, type Client } from '../utils/api-context';
+import { TENANT_ROLE_TEMPLATES } from '../../src/modules/access-control/domain/constants/permission-catalog';
+import {
+  addTestRoles,
+  companyWide,
+  createApiContext,
+  createTenant,
+  type ApiContext,
+  type Client,
+} from '../utils/api-context';
 
 interface Item {
   id: string;
@@ -32,13 +40,16 @@ describe('tenancy and authorization', () => {
     ownerB = await api.user('owner-b@example.test');
     tenantA = await createTenant(ownerA, 'tenant-a');
     tenantB = await createTenant(ownerB, 'tenant-b');
+    await addTestRoles(ownerA);
+    await addTestRoles(ownerB);
   });
   afterAll(() => api.close());
 
   describe('tenant creation', () => {
     it('gives the creator the owner role and all default roles', async () => {
-      const keys = (await list(ownerA, '/tenant/roles')).map(({ key }) => key).sort();
-      expect(keys).toEqual(['manager', 'staff', 'tenant-admin', 'tenant-owner', 'viewer']);
+      const keys = (await list(ownerA, '/tenant/roles')).map(({ key }) => key);
+      for (const { key } of TENANT_ROLE_TEMPLATES) expect(keys).toContain(key);
+      expect(TENANT_ROLE_TEMPLATES).toHaveLength(10);
       const me = (await ownerA.get('/auth/me')).body.data;
       expect(me.tenant).toMatchObject({ tenantId: tenantA, isOwner: true });
     });
@@ -95,13 +106,13 @@ describe('tenancy and authorization', () => {
       const memberB = (await list(ownerB, '/tenant/members'))[0]!.id;
       const invite = await ownerB.post<Item>('/tenant/invitations', {
         email: 'guest-b@example.test',
-        roleIds: [roleB],
+        assignments: companyWide(roleB),
       });
-      const roleIds = [await roleId(ownerA, 'viewer')];
+      const assignments = companyWide(await roleId(ownerA, 'viewer'));
       const replies = [
         await ownerA.put(`/tenant/roles/${roleB}`, { name: 'Hacked', permissions: [] }),
         await ownerA.delete(`/tenant/roles/${roleB}`),
-        await ownerA.put(`/tenant/members/${memberB}/roles`, { roleIds }),
+        await ownerA.put(`/tenant/members/${memberB}/roles`, { assignments }),
         await ownerA.delete(`/tenant/members/${memberB}`),
         await ownerA.delete(`/tenant/invitations/${invite.body.data.id}`),
       ];
@@ -112,12 +123,14 @@ describe('tenancy and authorization', () => {
     });
 
     it('cannot invite with, or assign, another tenant’s role', async () => {
-      const foreign = await roleId(ownerB, 'tenant-owner');
-      const invite = { email: 'mix@example.test', roleIds: [foreign] };
+      const foreign = await roleId(ownerB, 'company-owner');
+      const invite = { email: 'mix@example.test', assignments: companyWide(foreign) };
       const reply = await ownerA.post('/tenant/invitations', invite);
       expect(reply.body.error.code).toBe('ROLE_NOT_FOUND');
       const own = (await list(ownerA, '/tenant/members'))[0]!.id;
-      const assign = await ownerA.put(`/tenant/members/${own}/roles`, { roleIds: [foreign] });
+      const assign = await ownerA.put(`/tenant/members/${own}/roles`, {
+        assignments: companyWide(foreign),
+      });
       expect(assign.body.error.code).toBe('ROLE_NOT_FOUND');
     });
 
@@ -186,7 +199,7 @@ describe('tenancy and authorization', () => {
       ['viewer', [200, 403, 403, 403, 403]],
       ['staff', [200, 200, 403, 403, 403]],
       ['manager', [200, 200, 200, 200, 403]],
-      ['tenant-admin', [200, 200, 200, 200, 200]],
+      ['company-admin', [200, 200, 200, 200, 200]],
     ])('%s can reach exactly what its role allows', async (key, expected) => {
       const client = await api.join(ownerA, `matrix-${key}@example.test`, key);
       const statuses: number[] = [];
@@ -200,8 +213,8 @@ describe('tenancy and authorization', () => {
       const staff = await api.join(ownerA, 'live@example.test', 'staff');
       expect((await staff.get('/tenant/members')).status).toBe(200);
       const id = await memberId(ownerA, staff);
-      const roleIds = [await roleId(ownerA, 'viewer')];
-      await ownerA.put(`/tenant/members/${id}/roles`, { roleIds });
+      const assignments = companyWide(await roleId(ownerA, 'viewer'));
+      await ownerA.put(`/tenant/members/${id}/roles`, { assignments });
       expect((await staff.get('/tenant/members')).status).toBe(403);
     });
 
@@ -225,7 +238,7 @@ describe('tenancy and authorization', () => {
     });
 
     it('locks the owner role', async () => {
-      const id = await roleId(ownerA, 'tenant-owner');
+      const id = await roleId(ownerA, 'company-owner');
       const update = await ownerA.put(`/tenant/roles/${id}`, { name: 'x', permissions: [] });
       expect(update.body.error.code).toBe('ROLE_LOCKED');
       expect((await ownerA.delete(`/tenant/roles/${id}`)).body.error.code).toBe('ROLE_LOCKED');
@@ -234,24 +247,30 @@ describe('tenancy and authorization', () => {
 
   describe('privilege escalation', () => {
     it('an admin cannot create, change or remove owners', async () => {
-      const admin = await api.join(ownerA, 'admin-esc@example.test', 'tenant-admin');
-      const ownerRole = await roleId(admin, 'tenant-owner');
+      const admin = await api.join(ownerA, 'admin-esc@example.test', 'company-admin');
+      const ownerRole = await roleId(admin, 'company-owner');
       const viewerRole = await roleId(admin, 'viewer');
       const self = await memberId(admin, admin);
       const owner = await memberId(admin, ownerA);
       const replies = [
-        await admin.put(`/tenant/members/${self}/roles`, { roleIds: [ownerRole] }),
-        await admin.put(`/tenant/members/${owner}/roles`, { roleIds: [viewerRole] }),
+        await admin.put(`/tenant/members/${self}/roles`, { assignments: companyWide(ownerRole) }),
+        await admin.put(`/tenant/members/${owner}/roles`, { assignments: companyWide(viewerRole) }),
         await admin.delete(`/tenant/members/${owner}`),
-        await admin.post('/tenant/invitations', { email: 'p@example.test', roleIds: [ownerRole] }),
+        await admin.post('/tenant/invitations', {
+          email: 'p@example.test',
+          assignments: companyWide(ownerRole),
+        }),
       ];
       for (const reply of replies) expect(reply.body.error.code).toBe('PRIVILEGE_EXCEEDED');
     });
 
     it('a manager cannot invite someone with more access than their own', async () => {
       const manager = await api.join(ownerA, 'manager-esc@example.test', 'manager');
-      const roleIds = [await roleId(manager, 'tenant-admin')];
-      const reply = await manager.post('/tenant/invitations', { email: 'q@example.test', roleIds });
+      const assignments = companyWide(await roleId(manager, 'company-admin'));
+      const reply = await manager.post('/tenant/invitations', {
+        email: 'q@example.test',
+        assignments,
+      });
       expect(reply.body.error.code).toBe('PRIVILEGE_EXCEEDED');
     });
 
@@ -260,7 +279,7 @@ describe('tenancy and authorization', () => {
       await ownerA.post('/tenant/roles', { key: 'role-editor', name: 'Editor', permissions });
       const editor = await api.join(ownerA, 'editor@example.test', 'role-editor');
       const own = await roleId(editor, 'role-editor');
-      const admin = await roleId(editor, 'tenant-admin');
+      const admin = await roleId(editor, 'company-admin');
       const replies = [
         await editor.put(`/tenant/roles/${own}`, {
           name: 'Editor',
@@ -287,8 +306,8 @@ describe('tenancy and authorization', () => {
       expect((await member.selectTenant(tenantA)).status).toBe(404);
       expect(await list(member, '/tenants')).toEqual([]);
 
-      const roleIds = [await roleId(ownerA, 'viewer')];
-      await ownerA.post('/tenant/invitations', { email, roleIds });
+      const assignments = companyWide(await roleId(ownerA, 'viewer'));
+      await ownerA.post('/tenant/invitations', { email, assignments });
       const token = api.outbox.tokenFor(email, 'tenant-invitation');
       expect((await member.post('/tenants/invitations/accept', { token })).status).toBe(200);
       expect((await member.selectTenant(tenantA)).status).toBe(200);
@@ -297,8 +316,8 @@ describe('tenancy and authorization', () => {
 
     it('keeps the last owner', async () => {
       const id = await memberId(ownerB, ownerB);
-      const roleIds = [await roleId(ownerB, 'viewer')];
-      const demote = await ownerB.put(`/tenant/members/${id}/roles`, { roleIds });
+      const assignments = companyWide(await roleId(ownerB, 'viewer'));
+      const demote = await ownerB.put(`/tenant/members/${id}/roles`, { assignments });
       expect(demote.body.error.code).toBe('LAST_OWNER');
       expect((await ownerB.delete(`/tenant/members/${id}`)).body.error.code).toBe('LAST_OWNER');
     });
@@ -307,7 +326,8 @@ describe('tenancy and authorization', () => {
       for (let round = 0; round < 5; round++) {
         const first = await api.user(`race-${round}-a@example.test`);
         const tenantId = await createTenant(first, `race-tenant-${round}`);
-        const second = await api.join(first, `race-${round}-b@example.test`, 'tenant-owner');
+        await addTestRoles(first);
+        const second = await api.join(first, `race-${round}-b@example.test`, 'company-owner');
         const [a, b] = [await memberId(first, first), await memberId(first, second)];
         await Promise.all([
           first.delete(`/tenant/members/${b}`),
@@ -333,8 +353,8 @@ describe('tenancy and authorization', () => {
 
   describe('invitations', () => {
     const invite = async (email: string) => {
-      const roleIds = [await roleId(ownerA, 'viewer')];
-      const reply = await ownerA.post<Item>('/tenant/invitations', { email, roleIds });
+      const assignments = companyWide(await roleId(ownerA, 'viewer'));
+      const reply = await ownerA.post<Item>('/tenant/invitations', { email, assignments });
       return { id: reply.body.data.id, token: api.outbox.tokenFor(email, 'tenant-invitation') };
     };
 
