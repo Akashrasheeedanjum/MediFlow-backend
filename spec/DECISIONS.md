@@ -117,6 +117,29 @@ Details: rules R1 to R5 in [PHASE-3.md](PHASE-3.md).
 | Location guard         | A global module holds balances and guards, so organization can ask without importing the inventory                             |
 | Reading stock          | Documents and batches only; balances, expiry views and movements are 3d                                                        |
 
+### Phases 3d to 3g, choices made while building (2026-12-03)
+
+Change them here if the product owner decides otherwise. Details in [PHASE-3.md](PHASE-3.md).
+
+| Topic                     | Used                                                                                                                                                                                                                              |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Low stock                 | Reorder level per location and product in base units (new `stock_reorder_levels`), set with `inventory.adjust`. Low: available at or below it; out: none                                                                          |
+| Stock status              | Of a product at a location, all batches together                                                                                                                                                                                  |
+| Expiry views              | Company time zone for "today", company `expiryWindows` (3a) unchanged. Expired the day after the expiry date                                                                                                                      |
+| Reserved stock            | Shown, never written: no reservation exists before orders                                                                                                                                                                         |
+| Adjustment documents      | Same collection and ADJ series as opening stock, kind `adjustment`. Posted at once, no draft, corrected by a new adjustment                                                                                                       |
+| Adjustment reasons        | A fixed list in code, each with its allowed directions; `other` needs a note. A company-editable list can come with the phase 7 configuration work                                                                                |
+| Adjustment of new batches | An increase may name a new batch number with expiry (found stock); a decrease needs an existing batch of the product                                                                                                              |
+| Transfer statuses         | Draft, dispatched, partially received, received, cancelled. No approval step yet (D-27/Q-21 open); drafts are not edited, they are cancelled                                                                                      |
+| In transit                | A fourth balance bucket `inTransit` at the destination, written by the ledger. It counts as held there for rule R3                                                                                                                |
+| Receipts                  | In base units per line, never above what is in transit; cancelling after dispatch returns the rest to the source                                                                                                                  |
+| Transfer permissions      | `transfers.manage` at the source (create, dispatch, cancel), `transfers.receive` at the destination. Reading with `inventory.read` at either end                                                                                  |
+| Valuation                 | Batch cost, else the product's reference purchase cost of its smallest bought level. Shown only with `catalog.costs.read`                                                                                                         |
+| Reports                   | One definition per report serves the JSON view and the CSV export, through the same location scopes. CSV only, 50 000 rows at most, formulas defused                                                                              |
+| Product import            | New products only; existing SKUs and barcodes rejected, never updated. References matched by name, never created. Up to 5 000 rows, 5 MB, two packaging levels. Background run in the server process, resumable; no job queue yet |
+| Spreadsheet files         | Own small XLSX and CSV code in `src/common/spreadsheet` instead of a library: bounded, no XML entities, no formulas evaluated                                                                                                     |
+| Aggregations              | `TenantScopedRepository.aggregateIn` always starts with the company `$match`; the schema guard still refuses joins                                                                                                                |
+
 ## Open
 
 All questions of the analysis are in `docs/product/MEDIFLOW-PRODUCT-OVERVIEW.md`, outside this repository.

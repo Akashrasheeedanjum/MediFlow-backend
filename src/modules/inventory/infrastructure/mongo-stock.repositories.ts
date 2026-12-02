@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
+import type { Model, Types } from 'mongoose';
+import type { PageQuery } from '../../../core/contracts/pagination';
 import { assertLocationScope, type LocationScope } from '../../../core/tenancy/location-scope';
 import type { TenantScope } from '../../../core/tenancy/tenant-scope';
 import type { Stored } from '../../../infrastructure/database/models/schema.util';
@@ -21,6 +22,11 @@ import type {
 import {
   BUCKETS,
   type Balance,
+  type BalanceFilter,
+  type BalanceGrouping,
+  type BalanceSort,
+  type BalanceTotals,
+  type MovementFilter,
   type BalanceKey,
   type BalanceRepository,
   type Buckets,
@@ -49,6 +55,7 @@ const bucketsFrom = (row: Partial<Buckets>): Buckets => ({
   available: row.available ?? 0,
   reserved: row.reserved ?? 0,
   damaged: row.damaged ?? 0,
+  inTransit: row.inTransit ?? 0,
 });
 const keyFilter = ({ locationId, productId, batchId }: BalanceKey) => ({
   locationId: oid(locationId),
@@ -126,7 +133,55 @@ const toBalance = (row: Stored<BalanceRecord>): Balance => ({
   batchId: hex(row.batchId),
   expiryDate: row.expiryDate ?? null,
   ...bucketsFrom(row),
+  updatedAt: row.updatedAt,
 });
+
+/** Conditions of a stock view; the permitted locations always apply. */
+function balanceWhere(scope: LocationScope, filter: BalanceFilter): Record<string, unknown> {
+  const all: Record<string, unknown>[] = [atLocations(scope, filter.locationId)];
+  if (filter.productIds) all.push({ productId: { $in: filter.productIds.map(oid) } });
+  if (filter.batchIds) all.push({ batchId: { $in: filter.batchIds.map(oid) } });
+  if (filter.withBatch === true) all.push({ batchId: { $ne: null } });
+  if (filter.withBatch === false) all.push({ batchId: null });
+  if (filter.expiryFrom || filter.expiryTo) {
+    all.push({
+      expiryDate: {
+        $ne: null,
+        ...(filter.expiryFrom && { $gte: filter.expiryFrom }),
+        ...(filter.expiryTo && { $lte: filter.expiryTo }),
+      },
+    });
+  }
+  if (filter.pairs) {
+    all.push({
+      $or: filter.pairs.length
+        ? filter.pairs.map((p) => ({ locationId: oid(p.locationId), productId: oid(p.productId) }))
+        : [{ _id: null }],
+    });
+  }
+  const holding = filter.holding ?? 'held';
+  if (holding === 'held') all.push({ $or: BUCKETS.map((b) => ({ [b]: { $gt: 0 } })) });
+  if (holding === 'available') all.push({ available: { $gt: 0 } });
+  if (holding === 'empty') all.push({ available: { $lte: 0 } });
+  return { $and: all };
+}
+
+const GROUP_KEYS: Record<BalanceGrouping, readonly ('locationId' | 'productId' | 'batchId')[]> = {
+  product: ['productId'],
+  location: ['locationId'],
+  locationProduct: ['locationId', 'productId'],
+  batch: ['productId', 'batchId'],
+};
+
+interface TotalsRow {
+  _id: { locationId?: Types.ObjectId; productId?: Types.ObjectId; batchId?: Types.ObjectId | null };
+  available: number;
+  reserved: number;
+  damaged: number;
+  inTransit: number;
+  rows: number;
+  expiryDate: string | null;
+}
 
 @Injectable()
 export class MongoBalanceRepository
@@ -162,6 +217,37 @@ export class MongoBalanceRepository
 
   async listForProduct(scope: TenantScope, productId: string) {
     return (await this.findIn(scope, { productId: oid(productId) })).map(toBalance);
+  }
+
+  async page(scope: LocationScope, filter: BalanceFilter, query: PageQuery<BalanceSort>) {
+    const page = await this.pageIn(scope.tenant, balanceWhere(scope, filter), query);
+    return { ...page, items: page.items.map(toBalance) };
+  }
+
+  async totals(
+    scope: LocationScope,
+    filter: BalanceFilter,
+    grouping: BalanceGrouping,
+  ): Promise<BalanceTotals[]> {
+    const keys = GROUP_KEYS[grouping];
+    const rows = await this.aggregateIn<TotalsRow>(scope.tenant, balanceWhere(scope, filter), [
+      {
+        $group: {
+          _id: Object.fromEntries(keys.map((key) => [key, '$' + key])),
+          ...Object.fromEntries(BUCKETS.map((b) => [b, { $sum: '$' + b }])),
+          rows: { $sum: 1 },
+          expiryDate: { $first: '$expiryDate' },
+        },
+      },
+    ]);
+    return rows.map((row) => ({
+      locationId: row._id.locationId ? row._id.locationId.toHexString() : null,
+      productId: row._id.productId ? row._id.productId.toHexString() : null,
+      batchId: row._id.batchId ? row._id.batchId.toHexString() : null,
+      expiryDate: grouping === 'batch' ? (row.expiryDate ?? null) : null,
+      ...bucketsFrom(row),
+      rows: row.rows,
+    }));
   }
 
   countHeldAt(scope: TenantScope, locationId: string) {
@@ -236,6 +322,24 @@ export class MongoMovementRepository
   async listForProduct(scope: TenantScope, productId: string) {
     return (await this.findIn(scope, { productId: oid(productId) })).map(toMovement);
   }
+
+  async page(scope: LocationScope, filter: MovementFilter, query: PageQuery<'createdAt'>) {
+    const where: Record<string, unknown> = {
+      ...atLocations(scope, filter.locationId),
+      ...(filter.productIds && { productId: { $in: filter.productIds.map(oid) } }),
+      ...(filter.batchId && { batchId: oid(filter.batchId) }),
+      ...(filter.kind && { kind: filter.kind }),
+      ...(filter.documentType && { 'document.type': filter.documentType }),
+      ...((filter.from || filter.to) && {
+        createdAt: {
+          ...(filter.from && { $gte: filter.from }),
+          ...(filter.to && { $lt: filter.to }),
+        },
+      }),
+    };
+    const page = await this.pageIn(scope.tenant, where, query);
+    return { ...page, items: page.items.map(toMovement) };
+  }
 }
 
 @Injectable()
@@ -284,7 +388,7 @@ const toOpening = (row: Stored<OpeningStockRecord>): OpeningStock => ({
 });
 
 /** Only the permitted locations, and an asked-for one only if it is permitted. */
-function atLocations(scope: LocationScope, locationId?: string) {
+export function atLocations(scope: LocationScope, locationId?: string) {
   assertLocationScope(scope);
   const permitted = scope.locationIds;
   if (locationId) {

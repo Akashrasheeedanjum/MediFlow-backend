@@ -42,6 +42,19 @@ export abstract class TenantScopedRepository<T> {
     };
   }
 
+  /**
+   * An aggregation that always starts with the company filter, which the schema guard requires.
+   * Joins and writes to other collections stay refused by the guard.
+   */
+  protected aggregateIn<R>(
+    scope: TenantScope,
+    where: Conditions,
+    stages: Record<string, unknown>[],
+  ): Promise<R[]> {
+    const pipeline = [{ $match: this.filter(scope, where) }, ...stages];
+    return this.scopedModel.aggregate<R>(pipeline as never).exec();
+  }
+
   protected countIn(scope: TenantScope, where: Conditions): Promise<number> {
     return this.scopedModel.countDocuments(this.filter(scope, where)).exec();
   }
@@ -50,6 +63,14 @@ export abstract class TenantScopedRepository<T> {
     const created: unknown = await this.scopedModel.create([this.filter(scope, values)] as never);
     const [document] = created as [{ toObject(): Stored<T> }];
     return document.toObject();
+  }
+
+  /** Many new records of one company at once, each with the scope's company. */
+  protected async insertManyIn(scope: TenantScope, values: readonly Conditions[]): Promise<void> {
+    if (values.length === 0) return;
+    await this.scopedModel.insertMany(values.map((v) => this.filter(scope, v)) as never[], {
+      ordered: true,
+    });
   }
 
   protected async updateOneIn(

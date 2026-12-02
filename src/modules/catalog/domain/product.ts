@@ -340,6 +340,8 @@ export abstract class ProductRepository {
   abstract findById(scope: TenantScope, id: string): Promise<Product | null>;
   abstract findByIds(scope: TenantScope, ids: readonly string[]): Promise<Product[]>;
   abstract findBySku(scope: TenantScope, sku: string): Promise<Product | null>;
+  /** Which of these SKUs (in capitals) exist in the company. */
+  abstract existingSkuKeys(scope: TenantScope, skuKeys: readonly string[]): Promise<string[]>;
   /** Throws SKU_TAKEN. */
   abstract create(
     scope: TenantScope,
@@ -387,4 +389,6 @@ export abstract class ProductCodeRepository {
     scope: TenantScope,
     code: string,
   ): Promise<{ productId: string; packagingId: string } | null>;
+  /** Which of these barcodes are registered in the company, also those no longer in use. */
+  abstract existingCodes(scope: TenantScope, codes: readonly string[]): Promise<string[]>;
 }

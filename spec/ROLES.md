@@ -50,7 +50,18 @@ Inventory (phase 3c):
 | `inventory.read` Stock documents and batches | ✅    | ✅    | ✅         | ✅         | ✅      | ✅            | ✅          | ✅         |           |         |
 | `inventory.adjust` Post opening stock        | ✅    | ✅    | ✅         |            |         | ✅            |             |            |           |         |
 
-Both work per location: a branch manager posts and reads only at the own branches. Transfer permissions arrive with 3f.
+Both work per location: a branch manager posts and reads only at the own branches.
+
+Inventory (phases 3d to 3g, migration 0008):
+
+| Permission                                            | Owner | Admin | Branch Mgr | Pharmacist | Cashier | Inventory Mgr | Procurement | Accountant | Marketing | Website |
+| ----------------------------------------------------- | ----- | ----- | ---------- | ---------- | ------- | ------------- | ----------- | ---------- | --------- | ------- |
+| `inventory.read` Stock, movements, documents, reports | ✅    | ✅    | ✅         | ✅         | ✅      | ✅            | ✅          | ✅         |           |         |
+| `inventory.adjust` Adjustments, reorder levels        | ✅    | ✅    | ✅         |            |         | ✅            |             |            |           |         |
+| `transfers.manage` Create, dispatch, cancel           | ✅    | ✅    | ✅         |            |         | ✅            |             |            |           |         |
+| `transfers.receive` Receive                           | ✅    | ✅    | ✅         | ✅         |         | ✅            |             |            |           |         |
+
+Transfers need `transfers.manage` at the source and `transfers.receive` at the destination. Stock values in views, reports and exports need `catalog.costs.read`. Custom roles get none of these automatically.
 
 Other roles: Pharmacist, Cashier, Inventory Manager, Procurement Manager, Accountant, Marketing Manager, Website Manager. They get their own permissions together with their modules. Migration 0005 gave the starting roles of existing companies the catalog permissions above; custom roles were not changed.
 

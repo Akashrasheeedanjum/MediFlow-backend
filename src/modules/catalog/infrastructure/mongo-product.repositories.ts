@@ -162,6 +162,12 @@ export class MongoProductRepository
     return (await this.findIn(scope, { _id: { $in: ids.map(oid) } })).map(toProduct);
   }
 
+  async existingSkuKeys(scope: TenantScope, skuKeys: readonly string[]) {
+    if (skuKeys.length === 0) return [];
+    const rows = await this.findIn(scope, { skuKey: { $in: [...skuKeys] } });
+    return rows.map((row) => row.skuKey);
+  }
+
   async findBySku(scope: TenantScope, sku: string) {
     return orNull(await this.findOneIn(scope, { skuKey: sku.trim().toUpperCase() }));
   }
@@ -251,6 +257,11 @@ export class MongoProductCodeRepository
         await this.updateOneIn(scope, { _id: existing._id }, { packagingId: oid(packagingId) });
       }
     }
+  }
+
+  async existingCodes(scope: TenantScope, codes: readonly string[]) {
+    if (codes.length === 0) return [];
+    return (await this.findIn(scope, { code: { $in: [...codes] } })).map((row) => row.code);
   }
 
   async find(scope: TenantScope, code: string) {

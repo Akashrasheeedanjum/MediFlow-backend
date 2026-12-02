@@ -108,6 +108,11 @@ export class ProductService {
     return this.products.page(scope, query, { ...filter, categoryIds });
   }
 
+  /** Products by id, for documents and stock views. Unknown ids are left out. */
+  getMany(scope: TenantScope, ids: readonly string[]): Promise<Product[]> {
+    return ids.length === 0 ? Promise.resolve([]) : this.products.findByIds(scope, ids);
+  }
+
   async get(scope: TenantScope, id: string): Promise<Product> {
     const product = await this.products.findById(scope, id);
     if (!product) throw notFound('Product');
@@ -128,7 +133,16 @@ export class ProductService {
     throw notFound('Product');
   }
 
-  create(actor: TenantActor, input: ProductInput, status: 'draft' | 'active'): Promise<Product> {
+  /**
+   * `within` runs in the same transaction after the product is saved, so a caller's own record
+   * (an import row) commits or rolls back together with the product.
+   */
+  create(
+    actor: TenantActor,
+    input: ProductInput,
+    status: 'draft' | 'active',
+    within?: (product: Product) => Promise<void>,
+  ): Promise<Product> {
     return this.transactions.run(async () => {
       const scope = actor.tenant.scope;
       const write = await this.prepare(actor, input, null);
@@ -136,6 +150,7 @@ export class ProductService {
       const product = await this.products.create(scope, { ...write, status });
       await this.registerBarcodes(scope, product);
       await this.record(actor, 'product.created', product, { status });
+      if (within) await within(product);
       return product;
     });
   }

@@ -27,7 +27,12 @@ describe('batches', () => {
 
 describe('stock buckets', () => {
   it('fills missing buckets with 0 and refuses fractions', () => {
-    expect(bucketsOf({ available: 5 })).toEqual({ available: 5, reserved: 0, damaged: 0 });
+    expect(bucketsOf({ available: 5 })).toEqual({
+      available: 5,
+      reserved: 0,
+      damaged: 0,
+      inTransit: 0,
+    });
     expect(() => bucketsOf({ available: 1.5 })).toThrow(RangeError);
   });
 

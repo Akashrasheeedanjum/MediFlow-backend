@@ -75,3 +75,7 @@ A module has only the layers it needs. ESLint checks these imports.
 | The only writer of stock              | `src/modules/inventory/application/inventory-ledger.ts`                                                   |
 | Opening stock                         | `src/modules/inventory/application/opening-stock.service.ts`                                              |
 | Location check before deactivation    | `src/modules/inventory/application/stock-location-activity.ts`, `src/core/contracts/location-activity.ts` |
+| Stock views, expiry, low stock        | `src/modules/inventory/application/inventory-query.service.ts`, `domain/stock-status.ts`                  |
+| Stock adjustments                     | `src/modules/inventory/application/stock-adjustment.service.ts`                                           |
+| Stock transfers                       | `src/modules/inventory/application/stock-transfer.service.ts`, `domain/transfer.ts`                       |
+| Inventory reports and CSV             | `src/modules/inventory/application/inventory-report.service.ts`, `domain/csv.ts`                          |

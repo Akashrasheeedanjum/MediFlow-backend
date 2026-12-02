@@ -75,6 +75,20 @@ export class Client {
     return response;
   }
 
+  /** A multipart POST with one file, as a browser form sends it. */
+  async upload<T = any>(
+    path: string,
+    field: string,
+    file: Buffer,
+    name: string,
+  ): Promise<Reply<T>> {
+    return request(this.server)
+      .post(`/api/v1${path}`)
+      .set('cookie', [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; '))
+      .set({ origin: ORIGIN, 'x-csrf-token': this.csrf })
+      .attach(field, file, name);
+  }
+
   get<T = any>(path: string) {
     return this.send<T>('get', path);
   }

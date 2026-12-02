@@ -122,6 +122,35 @@ Rules: [PHASE-3.md](PHASE-3.md).
 - `PUT /tenant/locations/{id}/status` to inactive now refuses a location with stock (`409 LOCATION_HAS_STOCK`).
 - New error codes: `OPENING_STOCK_INVALID` (with `[{ line, code }]`), `BATCH_EXPIRY_MISMATCH`, `BATCH_MANUFACTURING_MISMATCH`, `LOCATION_INACTIVE`, `LOCATION_HAS_STOCK`, `INSUFFICIENT_STOCK`, `TRACKING_LOCKED`.
 
+Phases 3d to 3g (details in [PHASE-3.md](PHASE-3.md)):
+
+| Operation                                                                                                                                       | Access                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `GET /tenant/inventory/overview`, `GET /tenant/inventory/stock`, `GET /tenant/inventory/products/{id}/stock`, `GET /tenant/inventory/movements` | `inventory.read`, permitted locations only        |
+| `PUT /tenant/inventory/reorder-levels`                                                                                                          | `inventory.adjust` at that location               |
+| `GET /tenant/inventory/adjustment-reasons`, `GET /tenant/inventory/adjustments`, `GET /tenant/inventory/adjustments/{id}`                       | `inventory.read`, permitted locations only        |
+| `POST /tenant/inventory/adjustments`                                                                                                            | `inventory.adjust` at that location               |
+| `GET /tenant/inventory/transfers`, `GET /tenant/inventory/transfers/{id}`                                                                       | `inventory.read` at the source or the destination |
+| `POST /tenant/inventory/transfers`, `POST /tenant/inventory/transfers/{id}/dispatch`, `POST /tenant/inventory/transfers/{id}/cancel`            | `transfers.manage` at the source                  |
+| `POST /tenant/inventory/transfers/{id}/receive`                                                                                                 | `transfers.receive` at the destination            |
+| `GET /tenant/inventory/reports/{report}`, `GET /tenant/inventory/reports/{report}/export` (CSV)                                                 | `inventory.read`; value columns only with costs   |
+
+- Stock rows, overview, product stock and reports leave `unitCost`, `value` and `totalValue` out without `catalog.costs.read`.
+- Balances and movements have a fourth bucket, `inTransit`. Movements return `before` and `after`.
+- `PUT /tenant/locations/{id}/status` to inactive also refuses a location with open transfers (`409 LOCATION_HAS_OPEN_TRANSFERS`); stock in transit counts as stock.
+- New error codes: `ADJUSTMENT_INVALID`, `TRANSFER_INVALID`, `RECEIPT_INVALID` (all with `[{ line, code }]`), `TRANSFER_FORBIDDEN`, `TRANSFER_CANCELLED`, `TRANSFER_CLOSED`, `TRANSFER_NOT_IN_TRANSIT`, `LOCATION_HAS_OPEN_TRANSFERS`, `REORDER_LEVEL_INVALID`, and `VERSION_CONFLICT` for transfers.
+- OpenAPI: 96 to 113 operations, none removed.
+
+## Product import
+
+| Operation                                                                                                                           | Access                        |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `GET /tenant/product-imports/template` (XLSX), `GET /tenant/product-imports`, `GET /tenant/product-imports/{id}`, `GET …/{id}/rows` | `catalog.manage` company-wide |
+| `POST /tenant/product-imports` (multipart `file`, .xlsx or .csv, 5 MB), `POST …/{id}/confirm` (`202`), `GET …/{id}/errors` (CSV)    | `catalog.manage` company-wide |
+
+- Purchase prices need `catalog.costs.read`; without it they make the row invalid and the template leaves them out.
+- New error codes: `IMPORT_FILE_REQUIRED`, `IMPORT_FILE_TYPE`, `IMPORT_FILE_INVALID`, `IMPORT_TOO_LARGE` (or `413` from the upload limit), `IMPORT_EMPTY`, `IMPORT_TOO_MANY_ROWS`, `IMPORT_COLUMNS_MISSING`, `IMPORT_COLUMNS_DUPLICATE`, `IMPORT_NOTHING_TO_IMPORT`. Row problems are listed per row, not as errors.
+
 ## Platform
 
 | Operation                                                                                                     | Access                     |

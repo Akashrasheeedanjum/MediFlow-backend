@@ -30,6 +30,8 @@ export const PERMISSION = {
   catalogCostsRead: 'catalog.costs.read',
   inventoryRead: 'inventory.read',
   inventoryAdjust: 'inventory.adjust',
+  transfersManage: 'transfers.manage',
+  transfersReceive: 'transfers.receive',
   platformTenantsRead: 'platform.tenants.read',
   platformTenantsManage: 'platform.tenants.manage',
   platformAuditRead: 'platform.audit.read',
@@ -69,8 +71,13 @@ export const PERMISSION_CATALOG: readonly PermissionDefinition[] = [
     'Create, edit and deactivate products, categories, brands and units',
   ),
   tenant(PERMISSION.catalogCostsRead, 'View cost prices of products'),
-  tenant(PERMISSION.inventoryRead, 'View stock, batches and stock documents'),
-  tenant(PERMISSION.inventoryAdjust, 'Post opening stock and stock adjustments'),
+  tenant(PERMISSION.inventoryRead, 'View stock, batches, movements, stock documents and reports'),
+  tenant(
+    PERMISSION.inventoryAdjust,
+    'Post opening stock and stock adjustments, and set reorder levels',
+  ),
+  tenant(PERMISSION.transfersManage, 'Create, dispatch and cancel stock transfers from a location'),
+  tenant(PERMISSION.transfersReceive, 'Receive stock transfers at a location'),
   platform(PERMISSION.platformTenantsRead, 'View tenants'),
   platform(PERMISSION.platformTenantsManage, 'Create, approve, suspend and reactivate tenants'),
   platform(PERMISSION.platformAuditRead, 'View the platform audit log'),
@@ -97,6 +104,8 @@ const COSTS = PERMISSION.catalogCostsRead;
 const CATALOG_EDITOR = [PERMISSION.catalogManage];
 const STOCK_READ = PERMISSION.inventoryRead;
 const STOCK_ADJUST = PERMISSION.inventoryAdjust;
+const TRANSFER = PERMISSION.transfersManage;
+const RECEIVE = PERMISSION.transfersReceive;
 
 /**
  * Starting roles copied into each new tenant. After that, the tenant's copy is authoritative.
@@ -119,19 +128,21 @@ export const TENANT_ROLE_TEMPLATES: readonly {
       COSTS,
       STOCK_READ,
       STOCK_ADJUST,
+      TRANSFER,
+      RECEIVE,
     ],
   },
   // Catalog changes need the permission company-wide; at one branch it only reads.
   {
     key: 'pharmacist',
     name: 'Pharmacist',
-    permissions: [...BASIC, ...CATALOG_EDITOR, STOCK_READ],
+    permissions: [...BASIC, ...CATALOG_EDITOR, STOCK_READ, RECEIVE],
   },
   { key: 'cashier', name: 'Cashier', permissions: [...BASIC, STOCK_READ] },
   {
     key: 'inventory-manager',
     name: 'Inventory Manager',
-    permissions: [...BASIC, ...CATALOG_EDITOR, COSTS, STOCK_READ, STOCK_ADJUST],
+    permissions: [...BASIC, ...CATALOG_EDITOR, COSTS, STOCK_READ, STOCK_ADJUST, TRANSFER, RECEIVE],
   },
   {
     key: 'procurement-manager',

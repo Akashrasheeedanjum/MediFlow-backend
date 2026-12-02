@@ -10,8 +10,8 @@
 | 3a    | Units, categories, brands, catalog permissions, currency lock, expiry windows | ✅      |
 | 3b    | Products: SKU, barcodes, packaging, prices, costs, versions                   | ✅      |
 | 3c    | Stock ledger, batches, opening stock, location guard                          | ✅      |
-| 3d–3g | Stock views, adjustments, transfers, reports                                  | ⬜ next |
-| 4     | Suppliers and purchasing                                                      | ⬜      |
+| 3d–3g | Stock views, adjustments, transfers, reports                                  | ✅      |
+| 4     | Suppliers and purchasing                                                      | ⬜ next |
 | 5     | POS and sales                                                                 | ⬜      |
 | 6     | Online store and marketing                                                    | ⬜      |
 | 7     | Dashboard, reports, form builder                                              | ⬜      |
