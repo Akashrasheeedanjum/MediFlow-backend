@@ -21,6 +21,8 @@ export const PERMISSION = {
   locationsManage: 'locations.manage',
   employeesRead: 'employees.read',
   employeesManage: 'employees.manage',
+  settingsRead: 'settings.read',
+  settingsManage: 'settings.manage',
   platformTenantsRead: 'platform.tenants.read',
   platformTenantsManage: 'platform.tenants.manage',
   platformAuditRead: 'platform.audit.read',
@@ -50,6 +52,8 @@ export const PERMISSION_CATALOG: readonly PermissionDefinition[] = [
   tenant(PERMISSION.locationsManage, 'Create, edit and deactivate branches and warehouses'),
   tenant(PERMISSION.employeesRead, 'View employees'),
   tenant(PERMISSION.employeesManage, 'Create and edit employees'),
+  tenant(PERMISSION.settingsRead, 'View currency, time zone, tax classes and document numbers'),
+  tenant(PERMISSION.settingsManage, 'Change company settings, tax classes and document numbers'),
   platform(PERMISSION.platformTenantsRead, 'View tenants'),
   platform(PERMISSION.platformTenantsManage, 'Create, approve, suspend and reactivate tenants'),
   platform(PERMISSION.platformAuditRead, 'View the platform audit log'),
@@ -65,7 +69,7 @@ export const PLATFORM_PERMISSIONS = keysOf('platform');
 export const OWNER_ROLE_KEY = 'company-owner';
 export const SUPER_ADMIN_ROLE_KEY = 'platform-super-admin';
 
-const BASIC = [PERMISSION.tenantRead, PERMISSION.locationsRead];
+const BASIC = [PERMISSION.tenantRead, PERMISSION.locationsRead, PERMISSION.settingsRead];
 
 /**
  * Starting roles copied into each new tenant. After that, the tenant's copy is authoritative.

@@ -1,6 +1,6 @@
 # API
 
-Base path `/api/v1`. Full details: Swagger at `/api/docs`, or `docs/api/openapi.json`. 52 operations.
+Base path `/api/v1`. Full details: Swagger at `/api/docs`, or `docs/api/openapi.json`. 62 operations.
 
 Access: **Public** = no login, **User** = signed in, **permission** = needs it in the whole selected company, **permission (branch)** = needs it at one location at least, and sees only the permitted ones, **Platform** = needs a platform permission.
 
@@ -61,6 +61,19 @@ Access: **Public** = no login, **User** = signed in, **permission** = needs it i
 | `GET /tenant/employees`, `GET /tenant/employees/{id}`         | `employees.read` (branch)   |
 | `POST /tenant/employees`, `PUT /tenant/employees/{id}`        | `employees.manage` (branch) |
 | `PUT /tenant/employees/{id}/login`                            | `members.manage`            |
+
+## Settings
+
+| Operation                                                                     | Access                   |
+| ----------------------------------------------------------------------------- | ------------------------ |
+| `GET /tenant/settings`, `GET /tenant/settings/options`                        | `settings.read` (branch) |
+| `PUT /tenant/settings`                                                        | `settings.manage`        |
+| `GET /tenant/tax-classes`, `GET /tenant/settings/numbering`                   | `settings.read` (branch) |
+| `POST /tenant/tax-classes`, `PUT /tenant/tax-classes/{id}`                    | `settings.manage`        |
+| `PUT /tenant/tax-classes/{id}/status`, `PUT /tenant/tax-classes/{id}/default` | `settings.manage`        |
+| `PUT /tenant/settings/numbering/{type}`                                       | `settings.manage`        |
+
+`options` lists the currencies with their decimal places and the time zones that the server accepts.
 
 ## Platform
 

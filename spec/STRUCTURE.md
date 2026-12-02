@@ -22,6 +22,7 @@ MediFlow-backend/
 │       ├── tenancy/          companies, invitations, members, platform administration
 │       ├── organization/     locations and employees
 │       ├── platform/         platform settings
+│       ├── settings/         currency, time zone, tax classes, document numbers
 │       └── audit/            append-only log
 └── test/                     unit, integration, e2e, config, utils
 ```
@@ -57,3 +58,5 @@ A module has only the layers it needs. ESLint checks these imports.
 | Platform administration               | `src/modules/tenancy/application/platform-tenant.service.ts`           |
 | Environment variables                 | `src/config/validation/env.schema.ts`                                  |
 | Migrations                            | `src/infrastructure/database/migrations/migrations.ts`                 |
+| Tax calculation                       | `src/modules/settings/domain/tax.ts`                                   |
+| Issuing document numbers              | `src/modules/settings/application/document-number.service.ts`          |

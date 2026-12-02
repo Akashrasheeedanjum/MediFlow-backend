@@ -19,6 +19,19 @@
 
 The term "Pharmacy Admin" means the first person of a company, who gets the role Company Owner.
 
+## Phase 2c, proposals used
+
+Taken from the analysis because they keep every option open. Change them here if the product owner decides otherwise.
+
+| Topic                 | Used                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| Q-11 Currency         | One per company, chosen by the company. No default currency                                            |
+| Q-12 Document numbers | Prefix + branch code + running number per type, without gaps. Counting per company is a setting        |
+| Q-27 Tax              | Tax classes with one rate each. Included or added, and rounding per line or per document, are settings |
+| Tax changes           | A new rate or setting applies to new documents only. Documents keep what they were made with           |
+
+Still open for phase 5: several taxes on one line, yearly restart of numbers.
+
 ## Open
 
 All questions of the analysis are in `docs/product/MEDIFLOW-PRODUCT-OVERVIEW.md`, outside this repository.

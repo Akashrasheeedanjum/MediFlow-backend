@@ -2,6 +2,7 @@ import { Types } from 'mongoose';
 import { locationScopeFor, narrowTo } from '../../src/core/tenancy/location-scope';
 import { issueTenantScope } from '../../src/core/tenancy/tenant-scope';
 import { phase2b } from '../../src/infrastructure/database/migrations/0002-phase-2b';
+import { phase2c } from '../../src/infrastructure/database/migrations/0003-phase-2c';
 import { TENANT_ROLE_TEMPLATES } from '../../src/modules/access-control/domain/constants/permission-catalog';
 import { EmployeeRepository } from '../../src/modules/organization/domain/employee';
 import { LocationRepository } from '../../src/modules/organization/domain/location';
@@ -173,12 +174,14 @@ describe('phase 2b persistence', () => {
       expect(indexes).toContain('tenantId_1_assignments.roleId_1_status_1');
     });
 
-    it('agrees with the templates for new companies', async () => {
+    it('together with later migrations, agrees with the templates for new companies', async () => {
+      await phase2c.up(db.connection);
       const c = db.connection.collection('roles');
       const basic = TENANT_ROLE_TEMPLATES.filter(({ key }) => !key.startsWith('company-'));
       for (const { key, name, permissions } of basic) {
         const row = await c.findOne({ key, tenantId: { $ne: null } });
-        expect(row).toMatchObject({ name, permissions: [...permissions] });
+        expect(row?.name).toBe(name);
+        expect([...(row?.permissions as string[])].sort()).toEqual([...permissions].sort());
       }
     });
   });

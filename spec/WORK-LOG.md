@@ -2,6 +2,18 @@
 
 Newest first. Add an entry after every task: what, why, files, tests, what is left.
 
+## 2026-12-02: Phase 2c, settings core
+
+- Architecture: [PHASE-2C.md](PHASE-2C.md). New module `src/modules/settings`.
+- Company settings: currency, time zone, tax included or added, rounding per line or per document. Decimal places from an ISO 4217 table, because `Intl` gives 0 for PKR.
+- Tax classes with one rate in basis points, one default at most (unique partial index), integer tax calculation.
+- Document numbers per type, optionally per branch. The counter runs inside the caller's transaction, so an aborted document leaves no gap. `DocumentNumberService` is ready for POS and purchasing.
+- Permissions `settings.read` (all starting roles) and `settings.manage` (owner, admin). Migration 0003 for existing companies. Base repository got a scoped `$inc`.
+- **Tests:** unit 51, integration 275, E2E 156. New: tax math, number format, counter under 12 parallel transactions, rollback without gap, migration 0003, isolation of all four new collections (repositories and schema guard), access by role and by company in E2E. No fault-injection run this time.
+- **Found while testing:** an E2E test built a custom role with "all cashier permissions"; it needed `settings.read` too. The privilege check was right.
+- Migration 0003 and the seed applied to the development database on Atlas. Checked afterwards: four new collections, `settings.read` on all starting roles, `settings.manage` on all owners.
+- **Left:** lock the currency once documents exist (phase 5).
+
 ## 2026-12-02: Phase 2b finished
 
 - Employees can be filtered by one permitted location, for the branch selector.

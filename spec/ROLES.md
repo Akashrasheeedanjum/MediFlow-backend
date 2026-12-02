@@ -28,6 +28,8 @@ Created on the server with `pnpm admin:create <email> "<name>"`, or granted to a
 | `invitations.manage`                             | ✅    | ✅            |                |             |
 | `roles.read`, `roles.manage`                     | ✅    | ✅            |                |             |
 | `audit.read`                                     | ✅    | ✅            |                |             |
+| `settings.read` Currency, tax, document numbers  | ✅    | ✅            | ✅             | ✅          |
+| `settings.manage` Change them                    | ✅    | ✅            |                |             |
 
 Other roles: Pharmacist, Cashier, Inventory Manager, Procurement Manager, Accountant, Marketing Manager, Website Manager. They get their own permissions together with their modules.
 
@@ -40,6 +42,7 @@ A role is assigned for the whole company or for one location. One person can hav
 | Needs the permission company-wide      | Works with the permission at a branch |
 | -------------------------------------- | ------------------------------------- |
 | Members, invitations, roles, audit log | View the company                      |
+| Change settings                        | View settings                         |
 | Create or deactivate a location        | View and edit the branches concerned  |
 | Link an employee to a login            | View, create and edit employees there |
 

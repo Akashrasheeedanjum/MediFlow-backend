@@ -17,6 +17,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { OrganizationModule } from './modules/organization/organization.module';
 import { PlatformModule } from './modules/platform/platform.module';
+import { SettingsModule } from './modules/settings/settings.module';
 import { StorageModule } from './infrastructure/storage/storage.module';
 import { TenancyModule } from './modules/tenancy/tenancy.module';
 
@@ -45,6 +46,7 @@ import { TenancyModule } from './modules/tenancy/tenancy.module';
     AccessControlModule,
     OrganizationModule,
     PlatformModule,
+    SettingsModule,
     TenancyModule,
     AuthModule,
   ],

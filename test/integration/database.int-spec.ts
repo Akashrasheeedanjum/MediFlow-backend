@@ -29,6 +29,9 @@ describe('database', () => {
     const collections = await db.connection.db!.listCollections().toArray();
     expect(collections.map(({ name }) => name).sort()).toEqual([
       'audit_logs',
+      'company_settings',
+      'document_counters',
+      'document_series',
       'employees',
       'invitations',
       'locations',
@@ -38,6 +41,7 @@ describe('database', () => {
       'refresh_sessions',
       'roles',
       'schema_migrations',
+      'tax_classes',
       'tenants',
       'users',
     ]);

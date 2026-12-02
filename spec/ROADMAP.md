@@ -5,8 +5,8 @@
 | 1     | Foundation, authentication, tenancy                                           | ✅      |
 | 2a    | Frontend only: design system, shell, sign-in, company selection               | ✅      |
 | 2b    | Platform administration, roles, locations, branch access, employees, adapters | ✅      |
-| 2c    | Settings core: currency, time zone, tax, document numbers                     | ⬜ next |
-| 2d    | Storage and API for custom fields                                             | ⬜      |
+| 2c    | Settings core: currency, time zone, tax, document numbers                     | ✅      |
+| 2d    | Storage and API for custom fields                                             | ⬜ next |
 | 3     | Products and inventory                                                        | ⬜      |
 | 4     | Suppliers and purchasing                                                      | ⬜      |
 | 5     | POS and sales                                                                 | ⬜      |

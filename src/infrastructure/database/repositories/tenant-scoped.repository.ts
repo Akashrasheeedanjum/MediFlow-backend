@@ -68,6 +68,20 @@ export abstract class TenantScopedRepository<T> {
     return row as Stored<T> | null;
   }
 
+  /** Adds to numeric fields, and creates the record from `where` when it is missing. */
+  protected async incrementIn(
+    scope: TenantScope,
+    where: Conditions,
+    inc: Record<string, number>,
+  ): Promise<Stored<T>> {
+    const change = { $inc: inc } as unknown as UpdateQuery<T>;
+    const options = { returnDocument: 'after', upsert: true } as const;
+    const row = await this.scopedModel
+      .findOneAndUpdate(this.filter(scope, where), change, options)
+      .lean();
+    return row as Stored<T>;
+  }
+
   protected async unsetIn(
     scope: TenantScope,
     where: Conditions,

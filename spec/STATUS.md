@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-02, after phase 2b.
+Last updated: 2026-12-02, after phase 2c.
 
 ## Legend
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-02, after phase 2b.
 | Audit                                  | ✅    | Append-only log per company and for the platform                                              | Retention rule                               |
 | Branches and warehouses                | ✅    | Locations with types, details, hours, status, branch access                                   | Branch isolation of later records            |
 | Employees                              | ✅    | Records with or without a login, limited by branch                                            |                                              |
-| Settings (tax, pricing, numbering)     | ⬜    |                                                                                               | Everything                                   |
+| Settings core                          | ✅    | Currency, time zone, tax included or added, rounding, tax classes, document numbers           | Price, inventory and POS settings            |
 | Files, notifications, background jobs  | 🟡    | Contracts for mail and file storage                                                           | Providers, notifications, jobs               |
 | Custom fields                          | ⬜    |                                                                                               | Everything                                   |
 | Catalog, inventory, batches, transfers | ⬜    |                                                                                               | Everything                                   |
@@ -52,4 +52,4 @@ Roles in detail: [ROLES.md](ROLES.md).
 
 ## Tests
 
-Last run: unit 35, integration 169, E2E 131, all passed. They use a temporary local database. Migration 0002 has been applied to the development database on Atlas.
+Last run: unit 51, integration 275, E2E 156, all passed. They use a temporary local database. Migrations 0002 and 0003 and the seed have been applied to the development database on Atlas.

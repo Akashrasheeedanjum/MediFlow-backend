@@ -16,6 +16,10 @@ MongoDB with Mongoose. All companies share the collections and are separated by 
 | `employees`         | A company                  | number, name, locations, linked login, status                         | company + number; company + login         |
 | `invitations`       | A company                  | email, assignments, token hash, status, expiry                        | token hash; company + email while pending |
 | `platform_settings` | Platform                   | self-registration, approval                                           | key                                       |
+| `company_settings`  | A company                  | currency, time zone, tax included, tax rounding                       | company                                   |
+| `tax_classes`       | A company                  | code, name, rate in basis points, status, default                     | company + code; company while default     |
+| `document_series`   | A company                  | document type, prefix, digits, counted per location                   | company + type                            |
+| `document_counters` | A company                  | document type, location or none, last number                          | company + type + location                 |
 | `audit_logs`        | A company, or the platform | action, actor, target, request id, IP address                         |                                           |
 | `schema_migrations` | System                     | applied migrations                                                    |                                           |
 
@@ -40,4 +44,4 @@ tenants ──< audit_logs
 
 ## Planned
 
-Settings, products, batches, stock movements, suppliers, purchases, sales and orders. Stock is never edited directly: it is the sum of its movements.
+Products, batches, stock movements, suppliers, purchases, sales and orders. Stock is never edited directly: it is the sum of its movements.
