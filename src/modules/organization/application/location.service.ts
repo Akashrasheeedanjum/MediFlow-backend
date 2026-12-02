@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { notFound } from '../../../core/contracts/domain-error';
 import type { Page, PageQuery } from '../../../core/contracts/pagination';
+import { LocationActivity } from '../../../core/contracts/location-activity';
 import { TransactionRunner } from '../../../core/contracts/transaction-runner';
 import { auditEntry, type TenantActor } from '../../../core/tenancy/actor';
 import { locationScopeFor } from '../../../core/tenancy/location-scope';
@@ -26,6 +27,7 @@ export class LocationService {
     private readonly transactions: TransactionRunner,
     private readonly audit: AuditLog,
     private readonly customFields: CustomFieldValuesService,
+    private readonly activity: LocationActivity,
   ) {}
 
   page(
@@ -77,6 +79,12 @@ export class LocationService {
   setStatus(actor: TenantActor, id: string, status: LocationStatus): Promise<Location> {
     return this.transactions.run(async () => {
       const scope = locationScopeFor(actor.tenant, PERMISSION.locationsManage);
+      if (status === 'inactive') {
+        const stored = await this.locations.findById(scope, id);
+        if (!stored) throw notFound('Location');
+        // Rule R3: refused while it holds stock; conflicts with stock operations running now.
+        await this.activity.assertCanDeactivate(scope.tenant, id);
+      }
       const location = await this.locations.setStatus(scope, id, status);
       if (!location) throw notFound('Location');
       await this.record(actor, `location.${status}`, location);

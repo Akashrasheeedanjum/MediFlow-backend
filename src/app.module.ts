@@ -14,7 +14,10 @@ import { MailModule } from './infrastructure/messaging/mail/mail.module';
 import { AccessControlModule } from './modules/access-control/access-control.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
 import { CustomFieldsModule } from './modules/custom-fields/custom-fields.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
+import { StockGuardModule } from './modules/inventory/stock-guard.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { OrganizationModule } from './modules/organization/organization.module';
 import { PlatformModule } from './modules/platform/platform.module';
@@ -49,6 +52,9 @@ import { TenancyModule } from './modules/tenancy/tenancy.module';
     OrganizationModule,
     PlatformModule,
     SettingsModule,
+    CatalogModule,
+    StockGuardModule,
+    InventoryModule,
     TenancyModule,
     AuthModule,
   ],

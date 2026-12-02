@@ -12,14 +12,36 @@ export interface CompanySettings {
   readonly pricesIncludeTax: boolean;
   /** Round tax on every line, or once per rate for the whole document. */
   readonly taxRounding: TaxRounding;
+  /** Days before expiry at which stock counts as expiring, largest first. */
+  readonly expiryWindows: readonly number[];
 }
 
-export const DEFAULT_COMPANY_SETTINGS: CompanySettings = {
+/** Settings as stored, with the state that only the system changes. */
+export interface StoredCompanySettings extends CompanySettings {
+  /** Set when the first price or cost is saved. The currency can never change afterwards. */
+  readonly currencyLocked: boolean;
+}
+
+export const DEFAULT_EXPIRY_WINDOWS: readonly number[] = [90, 60, 30];
+export const EXPIRY_WINDOW_LIMITS = { count: 5, minDays: 1, maxDays: 730 } as const;
+
+export const DEFAULT_COMPANY_SETTINGS: StoredCompanySettings = {
   currency: null,
   timeZone: 'UTC',
   pricesIncludeTax: false,
   taxRounding: 'line',
+  expiryWindows: DEFAULT_EXPIRY_WINDOWS,
+  currencyLocked: false,
 };
+
+/** 1 to 5 different whole numbers of days, from 1 to 730, sorted from largest. Null if invalid. */
+export function normalizeExpiryWindows(windows: readonly number[]): number[] | null {
+  const { count, minDays, maxDays } = EXPIRY_WINDOW_LIMITS;
+  if (windows.length < 1 || windows.length > count) return null;
+  if (!windows.every((d) => Number.isInteger(d) && d >= minDays && d <= maxDays)) return null;
+  if (new Set(windows).size !== windows.length) return null;
+  return [...windows].sort((a, b) => b - a);
+}
 
 const CURRENCIES: ReadonlySet<string> = new Set(Intl.supportedValuesOf('currency'));
 const TIME_ZONES: ReadonlySet<string> = new Set([...Intl.supportedValuesOf('timeZone'), 'UTC']);
@@ -63,7 +85,17 @@ export function currencyDigits(code: string): number {
 }
 
 export abstract class CompanySettingsRepository {
-  /** Defaults when the company has saved nothing yet. */
-  abstract get(scope: TenantScope): Promise<CompanySettings>;
-  abstract save(scope: TenantScope, settings: CompanySettings): Promise<CompanySettings>;
+  /** Defaults when the company has saved nothing yet, and for settings added later. */
+  abstract get(scope: TenantScope): Promise<StoredCompanySettings>;
+  /** Never changes `currencyLocked`. */
+  abstract save(scope: TenantScope, settings: CompanySettings): Promise<StoredCompanySettings>;
+  /**
+   * Marks the currency as locked if it is still `currency`. Writes the record even when it was
+   * locked already, so that it conflicts with a concurrent change of the currency. Returns
+   * whether the record had this currency, and whether it was locked before.
+   */
+  abstract lockCurrency(
+    scope: TenantScope,
+    currency: string,
+  ): Promise<{ matched: boolean; wasLocked: boolean }>;
 }

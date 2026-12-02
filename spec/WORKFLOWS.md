@@ -26,10 +26,22 @@
 
 **Custom fields.** Owner or Company Admin adds a field to employees or locations → it appears in their forms → values are checked and saved with the record. Deactivating hides the field from forms; stored values stay and are shown read-only. A required field added later is asked for at the record's next edit.
 
+**Currency lock.** Choose the currency → enter the first price or cost → the currency is locked for good. A change of the currency and the first price at the same moment cannot both succeed.
+
+**Catalog setup.** Units come with the company (add your own) → categories in up to three levels → brands → products.
+
+**Product.** Save as draft with name and SKU → complete it: category, base unit, packaging levels with whole factors, prices, barcodes → activate. Edits name the version they started from; a newer version wins and the edit is refused with `VERSION_CONFLICT`. Deactivate when no longer sold; products are never deleted and barcodes stay with them. Levels used by documents (from phase 3c) keep their unit and factor.
+
+**Opening stock.** Choose a location where you may adjust stock → add products by search or scan → per line: packaging level, whole quantity, batch number and expiry (or month and year), optional cost → post. The document gets an ADJ number, stock and movements are written in the same transaction, and the product's tracking and used levels become fixed. A repeated post of the same form returns the first document.
+
+**Close a location.** Deactivating a branch or warehouse is refused while it holds stock; a deactivation and stock arriving at the same moment cannot both succeed.
+
+**Find a product.** Scan a barcode or type an SKU → the product and its packaging level.
+
 **Branch staff.** Invitation with roles per location → the person sees only those locations and their employees.
 
 **Self-registration**, when switched on. Register → verify → create company → usable at once, or pending until the platform approves it.
 
 ## Later
 
-The workflows of later modules (stock, purchasing, POS, returns, orders) are described in the product analysis, `docs/product/BUSINESS-WORKFLOWS.md`, outside this repository.
+The workflows of later modules (stock from phase 3c, purchasing, POS, returns, orders) are described in the product analysis, `docs/product/BUSINESS-WORKFLOWS.md`, outside this repository.

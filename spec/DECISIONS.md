@@ -48,6 +48,75 @@ Details in [PHASE-2D.md](PHASE-2D.md).
 | Fixed after creation | Key, entity and type                                                                                            |
 | Compatibility        | Existing records and requests work unchanged. Records are never rewritten to add custom fields                  |
 
+## Phase 3, approved on 2026-12-02
+
+All of D-01 to D-40 of the Phase 3 proposal were approved, with the proposals as written. Details of what is built: [PHASE-3.md](PHASE-3.md).
+
+| ID           | Topic                                                          | Decision                                                                                     |
+| ------------ | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| D-01         | Units (Q-13)                                                   | Per-product packaging levels with whole factors to one base unit. Whole base units only      |
+| D-02         | Unit list                                                      | Company-owned, starter set copied at creation and by migration                               |
+| D-03         | Dosage form                                                    | A product attribute from a fixed, extendable list. Never a unit                              |
+| D-04         | Variants (Q-14)                                                | Separate products, grouped by generic name                                                   |
+| D-05         | Brand, manufacturer                                            | Brand is an entity; manufacturer is free text                                                |
+| D-06         | Categories                                                     | At most three levels, one category per product                                               |
+| D-07         | Category custom fields                                         | Fields on the category record. Category-specific product fields wait for the phase 7 builder |
+| D-08         | SKU                                                            | Required, entered by hand, unique per company ignoring case, editable with audit             |
+| D-09         | Barcodes                                                       | One per packaging level, unique per company, reserved to its product for good                |
+| D-10         | Product lifecycle                                              | Draft, Active, Inactive. Never deleted                                                       |
+| D-11         | Prices (Q-15)                                                  | Per sellable level, company-wide. No branch or batch prices yet                              |
+| D-12         | Currency                                                       | Required before any amount, locked once one exists                                           |
+| D-13         | Valuation (Q-16)                                               | Batch cost as an exact amount per quantity (3c)                                              |
+| D-14         | Costs                                                          | `catalog.costs.read`, enforced by the API                                                    |
+| D-15 to D-32 | Batches, expiry, stock, adjustments, transfers, location guard | As proposed; built in 3c to 3f                                                               |
+| D-33         | Product images                                                 | Deferred until a storage provider is chosen                                                  |
+| D-34         | Prescription flags                                             | None; companies may use custom fields                                                        |
+| D-35         | Import, export                                                 | Export in 3g, import later                                                                   |
+| D-36         | Labels, counts, alerts                                         | Not in phase 3                                                                               |
+| D-37         | Product edits                                                  | Optimistic versions                                                                          |
+| D-38         | Double submits                                                 | `clientRequestId` on stock documents (3e, 3f)                                                |
+| D-39         | Permissions                                                    | `catalog.read`, `catalog.manage` (company-wide only), `catalog.costs.read`; matrix in ROLES  |
+| D-40         | Documentation                                                  | `PHASE-3.md` in this folder                                                                  |
+
+### Phase 3a/3b, choices made while building
+
+Change them here if the product owner decides otherwise.
+
+| Topic                       | Used                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Starter units               | The nine of the brief plus Tube and Sachet                                                                                                       |
+| Currency of a request       | A request with amounts names their currency; a different company currency is refused, never converted                                            |
+| Removed barcodes            | Stay reserved to their product, also when removed from a level. Only that product can use them again                                             |
+| Brand and unit deactivation | Refused while active products use them, like categories                                                                                          |
+| Draft references            | A draft may keep a category, brand or unit that was deactivated later; it cannot become active with it                                           |
+| Costs on products           | A reference purchase cost per bought level. Batch costs for valuation come with 3c                                                               |
+| Tax class                   | Optional on the product; null means the company default                                                                                          |
+| Limits                      | 200 units, 1000 categories per company, 10 packaging levels, factor up to 100 000, amounts up to 10^12 minor units, 100 products per bulk change |
+
+### Phase 3c onwards, mandatory rules (2026-12-02)
+
+| Topic           | Decision                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Batch identity  | Unique per product within a company: `tenantId + productId + batchKey`                                             |
+| Batch tracking  | `tracksBatches` cannot change once stock movements or balances exist                                               |
+| Location guards | Protect stock operations and open transfers at source and destination; concurrent deactivation tested against both |
+| Currency lock   | Atomic against concurrent currency changes and first price or cost saves. Built in 3a/3b, kept as is               |
+| Packaging lock  | Enforced from 3c: recording a movement or document line locks the level's unit and conversion factor               |
+
+Details: rules R1 to R5 in [PHASE-3.md](PHASE-3.md).
+
+### Phase 3c, choices made while building
+
+| Topic                  | Used                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Opening stock document | Posted at once, no draft. Numbered from the stock adjustment series (ADJ), per location                                        |
+| Products for stock     | Active products and active packaging levels only                                                                               |
+| Batch cost             | Set by the first line that creates the batch; later lines keep their own cost on the line and movement                         |
+| Batch dates            | Expiry must match an existing batch; a manufacturing date must match when both are known                                       |
+| Expired batches        | Opening stock of an already expired batch is accepted, because the stock physically exists. Selling it is blocked from phase 5 |
+| Location guard         | A global module holds balances and guards, so organization can ask without importing the inventory                             |
+| Reading stock          | Documents and batches only; balances, expiry views and movements are 3d                                                        |
+
 ## Open
 
 All questions of the analysis are in `docs/product/MEDIFLOW-PRODUCT-OVERVIEW.md`, outside this repository.

@@ -204,6 +204,8 @@ describe('locations, branch access and employees', () => {
         'locations.read',
         'settings.read',
         'customFields.read',
+        'catalog.read',
+        'inventory.read',
       ];
       await owner.post('/tenant/roles', { key: 'hr', name: 'HR', permissions });
       const hr = await api.join(owner, 'hr@example.test', 'hr');

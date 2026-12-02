@@ -2,6 +2,52 @@
 
 Newest first. Add an entry after every task: what, why, files, tests, what is left.
 
+## 2026-12-03: Migration 0007 on Atlas
+
+- Backup first, outside the repositories: `backups/mediflow_dev-before-0007-2026-12-02T20-19-17-903Z.json` (Extended JSON). Roles (24), permissions (22), applied migrations (6), tenants (2), products and the five stock collections (all 0). Read back before migrating.
+- `pnpm db:migrate` applied 0007 to `mediflow_dev`.
+- Checked afterwards: migrations 0001 to 0007 recorded; `batches`, `stock_balances`, `stock_movements`, `stock_location_guards`, `stock_adjustments` exist with their indexes, every unique one starting with the company; validator on `stock_balances` strict with action error; `inventory.read` and `inventory.adjust` on the starting roles as in the matrix; every role keeps all its earlier permissions; custom roles `manager`, `staff`, `viewer` and both companies unchanged.
+- After approval, `pnpm db:seed`: the permission catalog has 24 entries including `inventory.read` and `inventory.adjust`, and both owner roles hold them. Every role still keeps its earlier permissions; custom roles and companies unchanged.
+
+## 2026-12-02: Phase 3c, stock ledger, batches and opening stock
+
+- Mandatory rules R1 to R5 recorded first in [PHASE-3.md](PHASE-3.md). New module `src/modules/inventory`.
+- `InventoryLedger` is the only writer of stock: location guards and active check (R3), packaging and stock use recorded on the product (R2, R5), balances changed in a fixed order with conditional decreases, one append-only movement per line. A database validator refuses negative buckets.
+- Batches unique per product and number (R1), expiry fixed, cost as amount per base quantity. `tracksBatches` on products, fixed once stock exists (R2). Packaging levels used by stock lock their unit and factor (R5).
+- Opening stock: per location, up to 200 lines, whole quantities of a packaging level, batch and expiry, optional cost with the currency lock (R4, unchanged), ADJ numbers, copies of the product in the lines, repeat-safe `clientRequestId`, every invalid line reported at once.
+- Location deactivation asks the inventory through `LocationActivity` and is refused with stock (R3). Transfers join this check in 3f.
+- Permissions `inventory.read` and `inventory.adjust`, per location. Migration 0007, tested twice on 3b-shaped data. Not applied to Atlas.
+- OpenAPI: 92 to 96 operations, none removed. Products return `tracksBatches` and `stockStarted`.
+- **Tests:** unit 182 (was 157), integration 409 (was 378), E2E 232 (was 220). Each race has a parallel test: two removals of the last units, first receipts of one batch, tracking change against first stock, factor change against stock, deactivation against stock arriving and leaving, repeated requests.
+- **Fault injection** on a separate copy: 27 faults. 25 caught at once. G12 (the ledger's own check of inactive locations) needed a direct ledger test, since the opening service checks first; then caught. G04 (no transient label on a duplicate batch) cannot be caught: MongoDB already reports a key committed after the transaction began as a write conflict, which the driver retries. The label stays as a harmless safeguard; a deterministic test shows the retry happens.
+- **Found while testing:** the base repository's `pageIn` cannot be the first operation of a transaction (parallel find and count). No production path does so; recorded in STATUS.
+- One existing test changed on purpose: the custom HR role in the organization test needs `inventory.read` to grant the cashier role.
+- All runs used temporary databases and copies. Nothing applied to Atlas, no commit.
+- **Left:** phase 3d (stock views, expiry, low stock, movements).
+
+## 2026-12-02: Migrations 0005 and 0006 on Atlas
+
+- Approved by the product owner after the review of 3a and 3b.
+- Backup first, outside the repositories: `backups/mediflow_dev-before-0005-0006-2026-12-02T14-44-31-336Z.json`, in Extended JSON so ids and dates restore exactly. Contains roles (24), permissions (19), applied migrations (4), tenants (2), company settings (0) and units (0). Read back and checked before migrating.
+- `pnpm db:migrate` applied 0005 and 0006 to `mediflow_dev`; `pnpm db:seed` gave the owner roles the catalog permissions.
+- Checked afterwards: migrations 0001 to 0006 recorded; `units`, `brands`, `categories`, `products`, `product_codes` exist with their indexes, every unique one starting with the company; 11 starter units for each of the 2 companies; the three catalog permissions in the catalog; starting roles hold the catalog permissions of the matrix; every role keeps all its earlier permissions; the custom roles `manager`, `staff` and `viewer` and both companies are unchanged; no products.
+- Phase 3 documentation got the mandatory rules R1 to R5 for phase 3c onwards (PHASE-3, DECISIONS, ROADMAP).
+
+## 2026-12-02: Phase 3a and 3b, catalog
+
+- Architecture approved first (D-01 to D-40): [PHASE-3.md](PHASE-3.md), [DECISIONS.md](DECISIONS.md). New module `src/modules/catalog`.
+- **3a.** Company-owned units with a starter set (new companies through the `TenantStarterData` contract, existing ones through migration 0005), categories in up to three levels with moves, cycle and depth checks, brands unique ignoring case, category custom fields. Deactivation refused while active products or subcategories depend on a record. Currency lock and expiry windows in the company settings. Permissions `catalog.read`, `catalog.manage` (company-wide), `catalog.costs.read`.
+- **3b.** Products with a hand-entered SKU unique ignoring case, generic name for variants, dosage form, strength, manufacturer, brand, category, base unit, up to 10 packaging levels with whole factors, prices and reference costs in minor units, one barcode per level in a registry that never releases a barcode, tax class, product custom fields, draft/active/inactive, versions (`VERSION_CONFLICT`), bulk status all or nothing, lookup by barcode or SKU, lock of levels used by documents for later phases. Costs are left out of responses without `catalog.costs.read`.
+- Races closed by writing the record that others depend on: product activation against unit, brand and category deactivation; child creation and moves against the parent; first price against a currency change. Each has an integration test that runs the two in parallel.
+- Custom field entities `product` and `category` turned on. The options list keeps the available ones first, so the custom fields page still opens on Employees.
+- Migrations 0005 and 0006, tested twice in a row on Phase 2d-shaped data, with custom roles, renamed units and old settings records left as they were. Not applied to Atlas.
+- OpenAPI: 69 to 92 operations, none removed. Settings responses gained `expiryWindows` and `currencyLocked`; `expiryWindows` is optional in requests, so older clients keep working.
+- **Tests:** unit 157 (was 112), integration 378 (was 344), E2E 220 (was 195). Existing tests changed only where the change was intended: new collections, available entities, migration order, settings fields, and one custom role in an organization test that needed `catalog.read` to grant cashier rights.
+- **Fault injection** on a separate copy with an in-memory database: 28 deliberate faults. 25 were caught at once. Three needed stronger tests: the unique barcode index (the parallel test had been serialised by the currency lock, so it now uses products without amounts), the version filter of the repository (now tested outside a transaction), and `catalog.read` on reads (now tested with a custom role that lacks it). After that, 28 of 28.
+- **Found while testing:** activating a product needs its units written as well, or a concurrent unit deactivation could pass; a mongoose validator refused null amounts; listing product and category first in the available entities changed the default page of the custom fields screen.
+- All runs used temporary databases. Nothing was applied to Atlas, no seed was run, no Git commit was made.
+- **Left:** phase 3c (stock ledger, batches, opening stock, location guard).
+
 ## 2026-12-02: Phase 2d, custom fields
 
 - Architecture approved first: [PHASE-2D.md](PHASE-2D.md), decisions in [DECISIONS.md](DECISIONS.md). New module `src/modules/custom-fields`.

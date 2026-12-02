@@ -1,8 +1,12 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
   IsBoolean,
   IsIn,
+  IsOptional,
   IsInt,
   IsString,
   Length,
@@ -40,9 +44,32 @@ export class CompanySettingsInputDto {
   @ApiProperty({ enum: ['line', 'document'] })
   @IsIn(['line', 'document'])
   taxRounding: 'line' | 'document';
+
+  @ApiPropertyOptional({
+    type: [Number],
+    example: [90, 60, 30],
+    description: 'Days before expiry that count as expiring. Without it, the stored ones stay',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(5)
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  @Max(730, { each: true })
+  expiryWindows?: number[];
 }
 
-export class CompanySettingsDto extends CompanySettingsInputDto {
+export class CompanySettingsDto {
+  @ApiProperty({ type: String, nullable: true, example: 'PKR' }) currency: string | null;
+  @ApiProperty() timeZone: string;
+  @ApiProperty() pricesIncludeTax: boolean;
+  @ApiProperty({ enum: ['line', 'document'] }) taxRounding: 'line' | 'document';
+  @ApiProperty({ type: [Number], description: 'Largest first' }) expiryWindows: number[];
+
+  @ApiProperty({ description: 'Prices or costs exist, so the currency cannot change' })
+  currencyLocked: boolean;
+
   @ApiProperty({ type: Number, nullable: true, description: 'Decimal places of the currency' })
   currencyDigits: number | null;
 }

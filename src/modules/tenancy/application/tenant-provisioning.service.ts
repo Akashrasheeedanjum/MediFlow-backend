@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { conflict, forbidden, notFound } from '../../../core/contracts/domain-error';
 import { Mailer } from '../../../core/contracts/mailer';
+import { TenantStarterData } from '../../../core/contracts/tenant-starter-data';
 import { TransactionRunner } from '../../../core/contracts/transaction-runner';
 import { createOneTimeToken, hashToken } from '../../../core/security/one-time-token';
 import { auditEntry, type Actor } from '../../../core/tenancy/actor';
@@ -41,6 +42,7 @@ export class TenantProvisioningService {
     private readonly settings: PlatformSettingsService,
     private readonly mailer: Mailer,
     private readonly audit: AuditLog,
+    private readonly starterData: TenantStarterData,
   ) {}
 
   /** Self-registration. Tenant, roles, owner and audit entry are created together or not at all. */
@@ -133,7 +135,9 @@ export class TenantProvisioningService {
     if (user && user.platformRoleIds.length > 0) throw platformUserSeparate();
   }
 
+  /** Roles and the reference data that every company starts with. */
   private async createRoles(scope: TenantScope): Promise<string> {
+    await this.starterData.create(scope);
     let ownerRoleId = '';
     for (const { key, name, permissions } of TENANT_ROLE_TEMPLATES) {
       const role = await this.roles.create(scope, { key, name, permissions });

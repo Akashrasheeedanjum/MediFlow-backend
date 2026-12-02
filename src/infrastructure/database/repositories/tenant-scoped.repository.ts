@@ -82,6 +82,25 @@ export abstract class TenantScopedRepository<T> {
     return row as Stored<T>;
   }
 
+  /**
+   * Adds to numeric fields only where `where` matches, never creating a record. Null when nothing
+   * matched, for example because `where` asks for enough stock.
+   */
+  protected async incrementIfIn(
+    scope: TenantScope,
+    where: Conditions,
+    inc: Record<string, number>,
+    set: Conditions = {},
+  ): Promise<Stored<T> | null> {
+    const change = { $inc: inc, ...(Object.keys(set).length > 0 && { $set: set }) };
+    const row = await this.scopedModel
+      .findOneAndUpdate(this.filter(scope, where), change as unknown as UpdateQuery<T>, {
+        returnDocument: 'after',
+      })
+      .lean();
+    return row as Stored<T> | null;
+  }
+
   protected async unsetIn(
     scope: TenantScope,
     where: Conditions,
@@ -98,6 +117,24 @@ export abstract class TenantScopedRepository<T> {
   protected async updateManyIn(scope: TenantScope, where: Conditions, set: Conditions) {
     const change = { $set: set } as unknown as UpdateQuery<T>;
     await this.scopedModel.updateMany(this.filter(scope, where), change, { runValidators: true });
+  }
+
+  /** Like updateManyIn, and returns how many records matched. */
+  protected async updateManyCountIn(
+    scope: TenantScope,
+    where: Conditions,
+    set: Conditions,
+  ): Promise<number> {
+    const change = { $set: set } as unknown as UpdateQuery<T>;
+    const result = await this.scopedModel.updateMany(this.filter(scope, where), change, {
+      runValidators: true,
+    });
+    return result.matchedCount;
+  }
+
+  protected async deleteManyIn(scope: TenantScope, where: Conditions): Promise<number> {
+    const result = await this.scopedModel.deleteMany(this.filter(scope, where));
+    return result.deletedCount;
   }
 
   protected async deleteOneIn(scope: TenantScope, where: Conditions): Promise<boolean> {

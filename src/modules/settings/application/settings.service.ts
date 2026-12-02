@@ -8,7 +8,9 @@ import {
   CompanySettingsRepository,
   isCurrency,
   isTimeZone,
+  normalizeExpiryWindows,
   type CompanySettings,
+  type StoredCompanySettings,
 } from '../domain/company-settings';
 import {
   DEFAULT_SERIES,
@@ -22,6 +24,18 @@ import {
 
 const invalid = (code: string, message: string) => new DomainError('validation', code, message);
 
+export type SettingsInput = Omit<CompanySettings, 'expiryWindows'> & {
+  expiryWindows?: readonly number[];
+};
+
+const EDITABLE: readonly (keyof CompanySettings)[] = [
+  'currency',
+  'timeZone',
+  'pricesIncludeTax',
+  'taxRounding',
+  'expiryWindows',
+];
+
 @Injectable()
 export class SettingsService {
   constructor(
@@ -31,21 +45,36 @@ export class SettingsService {
     private readonly audit: AuditLog,
   ) {}
 
-  get(scope: TenantScope): Promise<CompanySettings> {
+  get(scope: TenantScope): Promise<StoredCompanySettings> {
     return this.settings.get(scope);
   }
 
-  update(actor: TenantActor, input: CompanySettings): Promise<CompanySettings> {
+  /** Without `expiryWindows` the stored windows stay, so older clients keep working. */
+  update(actor: TenantActor, input: SettingsInput): Promise<StoredCompanySettings> {
     if (input.currency !== null && !isCurrency(input.currency)) {
       throw invalid('INVALID_CURRENCY', 'Unknown currency');
     }
     if (!isTimeZone(input.timeZone)) throw invalid('INVALID_TIME_ZONE', 'Unknown time zone');
+    const windows = input.expiryWindows ? normalizeExpiryWindows(input.expiryWindows) : undefined;
+    if (windows === null) {
+      throw invalid('INVALID_EXPIRY_WINDOWS', 'Use 1 to 5 different numbers of days, 1 to 730');
+    }
     const scope = actor.tenant.scope;
     return this.transactions.run(async () => {
       const before = await this.settings.get(scope);
-      const saved = await this.settings.save(scope, input);
-      const changed = (Object.keys(saved) as (keyof CompanySettings)[]).filter(
-        (key) => saved[key] !== before[key],
+      // save() writes the same record as a currency lock, so the two cannot pass each other.
+      if (before.currencyLocked && input.currency !== before.currency) {
+        throw conflict('CURRENCY_LOCKED', 'Prices or costs exist, so the currency cannot change');
+      }
+      const saved = await this.settings.save(scope, {
+        currency: input.currency,
+        timeZone: input.timeZone,
+        pricesIncludeTax: input.pricesIncludeTax,
+        taxRounding: input.taxRounding,
+        expiryWindows: windows ?? before.expiryWindows,
+      });
+      const changed = EDITABLE.filter(
+        (key) => JSON.stringify(saved[key]) !== JSON.stringify(before[key]),
       );
       const entry = auditEntry(actor, 'settings.updated', 'settings', null, { changed });
       await this.audit.recordTenant(scope, entry);

@@ -29,6 +29,9 @@ describe('database', () => {
     const collections = await db.connection.db!.listCollections().toArray();
     expect(collections.map(({ name }) => name).sort()).toEqual([
       'audit_logs',
+      'batches',
+      'brands',
+      'categories',
       'company_settings',
       'custom_field_counters',
       'custom_field_definitions',
@@ -40,11 +43,18 @@ describe('database', () => {
       'memberships',
       'permissions',
       'platform_settings',
+      'product_codes',
+      'products',
       'refresh_sessions',
       'roles',
       'schema_migrations',
+      'stock_adjustments',
+      'stock_balances',
+      'stock_location_guards',
+      'stock_movements',
       'tax_classes',
       'tenants',
+      'units',
       'users',
     ]);
   });

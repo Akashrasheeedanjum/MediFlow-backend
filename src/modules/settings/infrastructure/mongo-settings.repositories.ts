@@ -8,8 +8,10 @@ import { isDuplicateKey, oid } from '../../../infrastructure/database/repositori
 import { TenantScopedRepository } from '../../../infrastructure/database/repositories/tenant-scoped.repository';
 import {
   DEFAULT_COMPANY_SETTINGS,
+  DEFAULT_EXPIRY_WINDOWS,
   type CompanySettings,
   type CompanySettingsRepository,
+  type StoredCompanySettings,
 } from '../domain/company-settings';
 import type {
   DocumentCounterRepository,
@@ -29,11 +31,13 @@ import {
   type TaxClassRecord,
 } from './settings.schemas';
 
-const toSettings = (row: CompanySettings): CompanySettings => ({
+const toSettings = (row: CompanySettingsRecord): StoredCompanySettings => ({
   currency: row.currency,
   timeZone: row.timeZone,
   pricesIncludeTax: row.pricesIncludeTax,
   taxRounding: row.taxRounding,
+  expiryWindows: row.expiryWindows?.length ? [...row.expiryWindows] : DEFAULT_EXPIRY_WINDOWS,
+  currencyLocked: row.currencyLocked === true,
 });
 
 @Injectable()
@@ -52,9 +56,18 @@ export class MongoCompanySettingsRepository
 
   async save(scope: TenantScope, settings: CompanySettings) {
     const { currency, timeZone, pricesIncludeTax, taxRounding } = settings;
-    const values = { currency, timeZone, pricesIncludeTax, taxRounding };
+    const expiryWindows = [...settings.expiryWindows];
+    const values = { currency, timeZone, pricesIncludeTax, taxRounding, expiryWindows };
     const row = await this.updateOneIn(scope, {}, values, true);
     return toSettings(row!);
+  }
+
+  async lockCurrency(scope: TenantScope, currency: string) {
+    const before = await this.findOneIn(scope, { currency });
+    if (!before) return { matched: false, wasLocked: false };
+    const values = { currencyLocked: true, currencyLockCheckedAt: new Date() };
+    const row = await this.updateOneIn(scope, { _id: before._id, currency }, values);
+    return { matched: row !== null, wasLocked: before.currencyLocked === true };
   }
 }
 

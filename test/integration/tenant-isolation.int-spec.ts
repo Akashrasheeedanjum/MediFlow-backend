@@ -93,11 +93,12 @@ describe('tenant isolation in the data layer', () => {
         timeZone: 'Asia/Karachi',
         pricesIncludeTax: true,
         taxRounding: 'document' as const,
+        expiryWindows: [120, 30],
       };
       await settings.save(a, chosen);
       expect((await settings.get(b)).currency).toBeNull();
       await settings.save(b, { ...chosen, currency: 'EUR' });
-      expect(await settings.get(a)).toEqual(chosen);
+      expect(await settings.get(a)).toEqual({ ...chosen, currencyLocked: false });
     });
 
     it('cannot read or change another tenant’s tax classes', async () => {

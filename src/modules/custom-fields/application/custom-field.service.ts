@@ -41,7 +41,11 @@ export class CustomFieldService {
 
   options(): CustomFieldOptions {
     return {
-      entities: CUSTOM_FIELD_ENTITIES.map((key) => ({ key, available: isAvailable(key) })),
+      // Available ones first, in the order they became available, so the page keeps its default.
+      entities: [
+        ...AVAILABLE_ENTITIES,
+        ...CUSTOM_FIELD_ENTITIES.filter((key) => !isAvailable(key)),
+      ].map((key) => ({ key, available: isAvailable(key) })),
       types: FIELD_TYPES.map((key) => ({
         key,
         ...TYPE_RULES[key],

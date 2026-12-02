@@ -7,7 +7,10 @@
 | 2b    | Platform administration, roles, locations, branch access, employees, adapters | ✅      |
 | 2c    | Settings core: currency, time zone, tax, document numbers                     | ✅      |
 | 2d    | Storage and API for custom fields                                             | ✅      |
-| 3     | Products and inventory                                                        | ⬜ next |
+| 3a    | Units, categories, brands, catalog permissions, currency lock, expiry windows | ✅      |
+| 3b    | Products: SKU, barcodes, packaging, prices, costs, versions                   | ✅      |
+| 3c    | Stock ledger, batches, opening stock, location guard                          | ✅      |
+| 3d–3g | Stock views, adjustments, transfers, reports                                  | ⬜ next |
 | 4     | Suppliers and purchasing                                                      | ⬜      |
 | 5     | POS and sales                                                                 | ⬜      |
 | 6     | Online store and marketing                                                    | ⬜      |
@@ -27,6 +30,8 @@
 | 6    | Employees                                                                 | ✅      | ✅               |
 | 7    | Mail and file storage contracts                                           | ✅      | no screen needed |
 | 8    | Screens for members, invitations, roles; branch selector                  | ✅      | ✅               |
+
+Steps of phase 3 are in [PHASE-3.md](PHASE-3.md). Phase 3c must follow its mandatory rules R1 to R5.
 
 ## How to continue
 

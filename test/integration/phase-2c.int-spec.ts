@@ -30,10 +30,11 @@ describe('phase 2c persistence', () => {
         timeZone: 'Asia/Karachi',
         pricesIncludeTax: true,
         taxRounding: 'document' as const,
+        expiryWindows: [120, 30],
       };
       await repo.save(scope, chosen);
       await repo.save(scope, { ...chosen, currency: 'USD' });
-      expect(await repo.get(scope)).toEqual({ ...chosen, currency: 'USD' });
+      expect(await repo.get(scope)).toEqual({ ...chosen, currency: 'USD', currencyLocked: false });
       const rows = db.connection.collection('company_settings');
       expect(await rows.countDocuments({ tenantId: new Types.ObjectId(scope.tenantId) })).toBe(1);
     });

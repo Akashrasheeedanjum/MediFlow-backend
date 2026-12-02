@@ -10,8 +10,13 @@ import {
 } from '../domain/document-number';
 import { MAX_RATE, type TaxClassStatus } from '../domain/tax';
 
-export interface CompanySettingsRecord extends CompanySettings {
+export interface CompanySettingsRecord extends Omit<CompanySettings, 'expiryWindows'> {
   tenantId: Types.ObjectId;
+  /** Missing in records saved before phase 3a: the defaults apply. */
+  expiryWindows?: number[];
+  currencyLocked?: boolean;
+  /** Written by every lock, so that a lock and a currency change conflict. */
+  currencyLockCheckedAt?: Date;
 }
 
 export interface TaxClassRecord {
@@ -45,6 +50,9 @@ export const companySettingsSchema = new Schema(
     timeZone: { type: String, required: true, maxlength: 64 },
     pricesIncludeTax: { type: Boolean, required: true },
     taxRounding: { type: String, enum: ['line', 'document'], required: true },
+    expiryWindows: { type: [Number], default: undefined },
+    currencyLocked: { type: Boolean },
+    currencyLockCheckedAt: { type: Date },
   },
   schemaOptions('company_settings'),
 );

@@ -165,8 +165,8 @@ describe('custom fields persistence', () => {
 
     it('only creates fields for entities whose module stores the values', async () => {
       const actor = actorOf(issueTenantScope(id()));
-      const product = { ...text('batch'), entity: 'product' as never };
-      expect(await failureOf(service().create(actor, product))).toBe(
+      const supplier = { ...text('batch'), entity: 'supplier' as never };
+      expect(await failureOf(service().create(actor, supplier))).toBe(
         'CUSTOM_FIELD_ENTITY_UNAVAILABLE',
       );
     });
@@ -287,7 +287,7 @@ describe('custom fields persistence', () => {
 
     it('values service refuses entities that are not available', async () => {
       await expect(
-        db.get(CustomFieldValuesService).prepare(scope, 'product', {}, null),
+        db.get(CustomFieldValuesService).prepare(scope, 'supplier', {}, null),
       ).rejects.toThrow('not available');
     });
 
@@ -342,8 +342,9 @@ describe('custom fields persistence', () => {
   });
 
   describe('migration 0004', () => {
-    it('is the last migration', () => {
-      expect(migrations.at(-1)!.id).toBe('0004-phase-2d');
+    it('follows migration 0003', () => {
+      const ids = migrations.map(({ id }) => id);
+      expect(ids.indexOf('0004-phase-2d')).toBe(ids.indexOf('0003-phase-2c') + 1);
     });
 
     it('gives the starting roles the new permissions, keeps custom roles and can run again', async () => {

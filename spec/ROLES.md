@@ -5,7 +5,7 @@
 ```text
 Platform Super Admin        manages the list of companies
  └── Company                Owner, Admin and other roles of one company
-      └── Branch            planned: roles limited to branches
+      └── Branch            roles assigned at one branch or warehouse only
 ```
 
 ## Platform
@@ -33,7 +33,26 @@ Created on the server with `pnpm admin:create <email> "<name>"`, or granted to a
 | `customFields.read` View field definitions       | ✅    | ✅            | ✅             | ✅          |
 | `customFields.manage` Change definitions         | ✅    | ✅            |                |             |
 
-Other roles: Pharmacist, Cashier, Inventory Manager, Procurement Manager, Accountant, Marketing Manager, Website Manager. They get their own permissions together with their modules.
+Catalog (phase 3a/3b):
+
+| Permission                                              | Owner | Admin | Branch Mgr | Pharmacist | Cashier | Inventory Mgr | Procurement | Accountant | Marketing | Website |
+| ------------------------------------------------------- | ----- | ----- | ---------- | ---------- | ------- | ------------- | ----------- | ---------- | --------- | ------- |
+| `catalog.read` View products, categories, brands, units | ✅    | ✅    | ✅         | ✅         | ✅      | ✅            | ✅          | ✅         | ✅        | ✅      |
+| `catalog.manage` Change them, company-wide only         | ✅    | ✅    |            | ✅         |         | ✅            |             |            |           |         |
+| `catalog.costs.read` See and enter costs                | ✅    | ✅    | ✅         |            |         | ✅            | ✅          | ✅         |           |         |
+
+A pharmacist or inventory manager assigned to one branch only reads the catalog, because a change affects every branch.
+
+Inventory (phase 3c):
+
+| Permission                                   | Owner | Admin | Branch Mgr | Pharmacist | Cashier | Inventory Mgr | Procurement | Accountant | Marketing | Website |
+| -------------------------------------------- | ----- | ----- | ---------- | ---------- | ------- | ------------- | ----------- | ---------- | --------- | ------- |
+| `inventory.read` Stock documents and batches | ✅    | ✅    | ✅         | ✅         | ✅      | ✅            | ✅          | ✅         |           |         |
+| `inventory.adjust` Post opening stock        | ✅    | ✅    | ✅         |            |         | ✅            |             |            |           |         |
+
+Both work per location: a branch manager posts and reads only at the own branches. Transfer permissions arrive with 3f.
+
+Other roles: Pharmacist, Cashier, Inventory Manager, Procurement Manager, Accountant, Marketing Manager, Website Manager. They get their own permissions together with their modules. Migration 0005 gave the starting roles of existing companies the catalog permissions above; custom roles were not changed.
 
 These are starting roles. A company's own copy is data: every role except Owner can be changed, and custom roles can be added. Companies that existed before phase 2b keep their old roles in addition.
 
@@ -46,6 +65,7 @@ A role is assigned for the whole company or for one location. One person can hav
 | Members, invitations, roles, audit log | View the company                      |
 | Change settings                        | View settings                         |
 | Change custom field definitions        | View custom field definitions         |
+| Change the catalog                     | View the catalog, and costs           |
 | Create or deactivate a location        | View and edit the branches concerned  |
 | Link an employee to a login            | View, create and edit employees there |
 

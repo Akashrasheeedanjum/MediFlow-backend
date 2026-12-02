@@ -46,13 +46,20 @@ describe('settings: currency, time zone, tax classes, document numbers', () => {
         timeZone: 'UTC',
         pricesIncludeTax: false,
         taxRounding: 'line',
+        expiryWindows: [90, 60, 30],
+        currencyLocked: false,
       });
     });
 
     it('saves, reports decimal places and writes the audit log', async () => {
       const saved = await owner.put('/tenant/settings', SETTINGS);
       expect(saved.status).toBe(200);
-      expect(saved.body.data).toEqual({ ...SETTINGS, currencyDigits: 2 });
+      expect(saved.body.data).toEqual({
+        ...SETTINGS,
+        currencyDigits: 2,
+        expiryWindows: [90, 60, 30],
+        currencyLocked: false,
+      });
       const log = (await owner.get('/tenant/audit-logs')).body.data;
       expect(log[0]).toMatchObject({ action: 'settings.updated', targetType: 'settings' });
     });

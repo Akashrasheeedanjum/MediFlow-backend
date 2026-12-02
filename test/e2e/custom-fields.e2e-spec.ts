@@ -65,7 +65,12 @@ describe('custom fields', () => {
       const reply = await cashier.get('/tenant/custom-fields/options');
       expect(reply.status).toBe(200);
       const available = reply.body.data.entities.filter((e: { available: boolean }) => e.available);
-      expect(available.map((e: { key: string }) => e.key)).toEqual(['employee', 'location']);
+      expect(available.map((e: { key: string }) => e.key)).toEqual([
+        'employee',
+        'location',
+        'product',
+        'category',
+      ]);
       expect(reply.body.data.types).toHaveLength(12);
       expect(reply.body.data.types).toContainEqual({
         key: 'decimal',
@@ -145,7 +150,7 @@ describe('custom fields', () => {
       ],
       [
         'an entity without a module yet',
-        { key: 'k9', type: 'text', entity: 'product' },
+        { key: 'k9', type: 'text', entity: 'supplier' },
         'CUSTOM_FIELD_ENTITY_UNAVAILABLE',
       ],
     ])('rejects %s', async (_name, body, code) => {

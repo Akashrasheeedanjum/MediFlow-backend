@@ -25,6 +25,11 @@ export const PERMISSION = {
   settingsManage: 'settings.manage',
   customFieldsRead: 'customFields.read',
   customFieldsManage: 'customFields.manage',
+  catalogRead: 'catalog.read',
+  catalogManage: 'catalog.manage',
+  catalogCostsRead: 'catalog.costs.read',
+  inventoryRead: 'inventory.read',
+  inventoryAdjust: 'inventory.adjust',
   platformTenantsRead: 'platform.tenants.read',
   platformTenantsManage: 'platform.tenants.manage',
   platformAuditRead: 'platform.audit.read',
@@ -58,6 +63,14 @@ export const PERMISSION_CATALOG: readonly PermissionDefinition[] = [
   tenant(PERMISSION.settingsManage, 'Change company settings, tax classes and document numbers'),
   tenant(PERMISSION.customFieldsRead, 'View custom field definitions'),
   tenant(PERMISSION.customFieldsManage, 'Create, edit, reorder and deactivate custom fields'),
+  tenant(PERMISSION.catalogRead, 'View products, categories, brands and units'),
+  tenant(
+    PERMISSION.catalogManage,
+    'Create, edit and deactivate products, categories, brands and units',
+  ),
+  tenant(PERMISSION.catalogCostsRead, 'View cost prices of products'),
+  tenant(PERMISSION.inventoryRead, 'View stock, batches and stock documents'),
+  tenant(PERMISSION.inventoryAdjust, 'Post opening stock and stock adjustments'),
   platform(PERMISSION.platformTenantsRead, 'View tenants'),
   platform(PERMISSION.platformTenantsManage, 'Create, approve, suspend and reactivate tenants'),
   platform(PERMISSION.platformAuditRead, 'View the platform audit log'),
@@ -78,7 +91,12 @@ const BASIC = [
   PERMISSION.locationsRead,
   PERMISSION.settingsRead,
   PERMISSION.customFieldsRead,
+  PERMISSION.catalogRead,
 ];
+const COSTS = PERMISSION.catalogCostsRead;
+const CATALOG_EDITOR = [PERMISSION.catalogManage];
+const STOCK_READ = PERMISSION.inventoryRead;
+const STOCK_ADJUST = PERMISSION.inventoryAdjust;
 
 /**
  * Starting roles copied into each new tenant. After that, the tenant's copy is authoritative.
@@ -94,13 +112,33 @@ export const TENANT_ROLE_TEMPLATES: readonly {
   {
     key: 'branch-manager',
     name: 'Branch Manager',
-    permissions: [...BASIC, PERMISSION.employeesRead, PERMISSION.employeesManage],
+    permissions: [
+      ...BASIC,
+      PERMISSION.employeesRead,
+      PERMISSION.employeesManage,
+      COSTS,
+      STOCK_READ,
+      STOCK_ADJUST,
+    ],
   },
-  { key: 'pharmacist', name: 'Pharmacist', permissions: BASIC },
-  { key: 'cashier', name: 'Cashier', permissions: BASIC },
-  { key: 'inventory-manager', name: 'Inventory Manager', permissions: BASIC },
-  { key: 'procurement-manager', name: 'Procurement Manager', permissions: BASIC },
-  { key: 'accountant', name: 'Accountant', permissions: BASIC },
+  // Catalog changes need the permission company-wide; at one branch it only reads.
+  {
+    key: 'pharmacist',
+    name: 'Pharmacist',
+    permissions: [...BASIC, ...CATALOG_EDITOR, STOCK_READ],
+  },
+  { key: 'cashier', name: 'Cashier', permissions: [...BASIC, STOCK_READ] },
+  {
+    key: 'inventory-manager',
+    name: 'Inventory Manager',
+    permissions: [...BASIC, ...CATALOG_EDITOR, COSTS, STOCK_READ, STOCK_ADJUST],
+  },
+  {
+    key: 'procurement-manager',
+    name: 'Procurement Manager',
+    permissions: [...BASIC, COSTS, STOCK_READ],
+  },
+  { key: 'accountant', name: 'Accountant', permissions: [...BASIC, COSTS, STOCK_READ] },
   { key: 'marketing-manager', name: 'Marketing Manager', permissions: BASIC },
   { key: 'website-manager', name: 'Website Manager', permissions: BASIC },
 ];

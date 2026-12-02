@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { CurrencyLockService } from './application/currency-lock.service';
 import { DocumentNumberService } from './application/document-number.service';
 import { SettingsService } from './application/settings.service';
 import { TaxClassService } from './application/tax-class.service';
@@ -39,11 +40,12 @@ import { TaxClassesController } from './presentation/tax-classes.controller';
     SettingsService,
     TaxClassService,
     DocumentNumberService,
+    CurrencyLockService,
     { provide: CompanySettingsRepository, useClass: MongoCompanySettingsRepository },
     { provide: TaxClassRepository, useClass: MongoTaxClassRepository },
     { provide: DocumentSeriesRepository, useClass: MongoDocumentSeriesRepository },
     { provide: DocumentCounterRepository, useClass: MongoDocumentCounterRepository },
   ],
-  exports: [SettingsService, TaxClassService, DocumentNumberService],
+  exports: [SettingsService, TaxClassService, DocumentNumberService, CurrencyLockService],
 })
 export class SettingsModule {}

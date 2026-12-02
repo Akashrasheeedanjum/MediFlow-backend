@@ -18,7 +18,7 @@ import {
   currencyCodes,
   currencyDigits,
   timeZoneNames,
-  type CompanySettings,
+  type StoredCompanySettings,
 } from '../domain/company-settings';
 import { formatNumber, type DocumentSeries } from '../domain/document-number';
 import {
@@ -30,8 +30,9 @@ import {
   SettingsOptionsDto,
 } from './settings.dto';
 
-const toDto = (settings: CompanySettings): CompanySettingsDto => ({
+const toDto = (settings: StoredCompanySettings): CompanySettingsDto => ({
   ...settings,
+  expiryWindows: [...settings.expiryWindows],
   currencyDigits: settings.currency ? currencyDigits(settings.currency) : null,
 });
 
@@ -60,8 +61,8 @@ export class SettingsController {
     @CurrentUser() auth: AuthContext,
     @ReqMeta() meta: RequestMeta,
   ) {
-    const { currency, timeZone, pricesIncludeTax, taxRounding } = body;
-    const input = { currency, timeZone, pricesIncludeTax, taxRounding };
+    const { currency, timeZone, pricesIncludeTax, taxRounding, expiryWindows } = body;
+    const input = { currency, timeZone, pricesIncludeTax, taxRounding, expiryWindows };
     return toDto(await this.settings.update(toTenantActor(auth, meta), input));
   }
 

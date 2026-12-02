@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AccessControlModule } from '../access-control/access-control.module';
+import { CatalogModule } from '../catalog/catalog.module';
 import { IdentityModule } from '../identity/identity.module';
 import { OrganizationModule } from '../organization/organization.module';
 import { PlatformModule } from '../platform/platform.module';
@@ -35,6 +36,8 @@ import { TenantsController } from './presentation/controllers/v1/tenants.control
       { name: INVITATION_MODEL, schema: invitationSchema },
     ]),
     AccessControlModule,
+    // Only for TenantStarterData: new companies start with the catalog's units.
+    CatalogModule,
     IdentityModule,
     OrganizationModule,
     PlatformModule,

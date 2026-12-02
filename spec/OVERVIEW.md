@@ -15,12 +15,13 @@ Platform (the company that runs MediFlow)      Platform Super Admin
 - A "tenant" in the code is one pharmacy company.
 - Companies never see each other's data.
 - One person can belong to several companies.
-- Branches and warehouses belong to one company. They do not exist in the code yet.
+- Branches and warehouses belong to one company. Both are locations with a type, and roles can be limited to them.
+- Products, categories, brands and units belong to a company and are shared by all its branches. Stock per branch follows in phase 3c.
 
 ## Surfaces
 
-| Surface                        | Users                          | State                            |
-| ------------------------------ | ------------------------------ | -------------------------------- |
-| Management application         | Staff of the pharmacies        | API foundation and first screens |
-| Platform administration        | The company that runs MediFlow | Small API, no screens            |
-| Online store, one per pharmacy | Customers                      | Not started                      |
+| Surface                        | Users                          | State                                          |
+| ------------------------------ | ------------------------------ | ---------------------------------------------- |
+| Management application         | Staff of the pharmacies        | Organization, settings, custom fields, catalog |
+| Platform administration        | The company that runs MediFlow | Pharmacies and platform settings               |
+| Online store, one per pharmacy | Customers                      | Not started                                    |

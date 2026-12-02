@@ -14,7 +14,13 @@ export const CUSTOM_FIELD_ENTITIES = [
 ] as const;
 export type CustomFieldEntity = (typeof CUSTOM_FIELD_ENTITIES)[number];
 
-export const AVAILABLE_ENTITIES: readonly CustomFieldEntity[] = ['employee', 'location'];
+/** In the order the custom field page offers them. New entities go to the end. */
+export const AVAILABLE_ENTITIES: readonly CustomFieldEntity[] = [
+  'employee',
+  'location',
+  'product',
+  'category',
+];
 
 export const isAvailable = (entity: CustomFieldEntity) => AVAILABLE_ENTITIES.includes(entity);
 

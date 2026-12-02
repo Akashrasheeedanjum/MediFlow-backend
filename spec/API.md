@@ -1,6 +1,6 @@
 # API
 
-Base path `/api/v1`. Full details: Swagger at `/api/docs`, or `docs/api/openapi.json`. 69 operations.
+Base path `/api/v1`. Full details: Swagger at `/api/docs`, or `docs/api/openapi.json`. 96 operations.
 
 Access: **Public** = no login, **User** = signed in, **permission** = needs it in the whole selected company, **permission (branch)** = needs it at one location at least, and sees only the permitted ones, **Platform** = needs a platform permission.
 
@@ -73,7 +73,7 @@ Access: **Public** = no login, **User** = signed in, **permission** = needs it i
 | `PUT /tenant/tax-classes/{id}/status`, `PUT /tenant/tax-classes/{id}/default` | `settings.manage`        |
 | `PUT /tenant/settings/numbering/{type}`                                       | `settings.manage`        |
 
-`options` lists the currencies with their decimal places and the time zones that the server accepts.
+`options` lists the currencies with their decimal places and the time zones that the server accepts. Settings also return `expiryWindows` and the read-only `currencyLocked`; `PUT /tenant/settings` accepts optional `expiryWindows` and refuses another currency once it is locked.
 
 ## Custom fields
 
@@ -83,7 +83,44 @@ Access: **Public** = no login, **User** = signed in, **permission** = needs it i
 | `POST /tenant/custom-fields`, `PUT /tenant/custom-fields/{id}`                                     | `customFields.manage`        |
 | `PUT /tenant/custom-fields/{id}/status`, `PUT /tenant/custom-fields/order`                         | `customFields.manage`        |
 
-There is no delete. `PUT /tenant/custom-fields/{id}` refuses key, entity and type. Employees and locations accept an optional `customFields` object on create and update and always return `customFields`; writing them needs the record's own permission. Rules in [PHASE-2D.md](PHASE-2D.md).
+There is no delete. `PUT /tenant/custom-fields/{id}` refuses key, entity and type. Entities with custom fields: employee, location, product, category. Employees and locations accept an optional `customFields` object on create and update and always return `customFields`; writing them needs the record's own permission. Rules in [PHASE-2D.md](PHASE-2D.md).
+
+## Catalog
+
+| Operation                                                                                                                                                      | Access                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `GET /tenant/units`, `GET /tenant/units/{id}`                                                                                                                  | `catalog.read` (branch) |
+| `POST /tenant/units`, `PUT /tenant/units/{id}` (name only), `PUT /tenant/units/{id}/status`                                                                    | `catalog.manage`        |
+| `GET /tenant/brands` (page, `q`, `status`, sort by name), `GET /tenant/brands/{id}`                                                                            | `catalog.read` (branch) |
+| `POST /tenant/brands`, `PUT /tenant/brands/{id}`, `PUT /tenant/brands/{id}/status`                                                                             | `catalog.manage`        |
+| `GET /tenant/categories` (all, flat, `status`), `GET /tenant/categories/{id}`                                                                                  | `catalog.read` (branch) |
+| `POST /tenant/categories`, `PUT /tenant/categories/{id}` (a new `parentId` moves it), `PUT /tenant/categories/{id}/status`                                     | `catalog.manage`        |
+| `GET /tenant/products` (page; `q`, `status`, `categoryId` with subcategories, `brandId`, `dosageForm`, `genericName`; sort by name, sku, createdAt, updatedAt) | `catalog.read` (branch) |
+| `GET /tenant/products/options`, `GET /tenant/products/lookup?code=` (barcode, then SKU), `GET /tenant/products/{id}`                                           | `catalog.read` (branch) |
+| `POST /tenant/products` (`status` draft or active), `PUT /tenant/products/{id}` (needs `expectedVersion`)                                                      | `catalog.manage`        |
+| `PUT /tenant/products/{id}/status` (optional `expectedVersion`), `PUT /tenant/products/bulk-status` (up to 100, all or nothing)                                | `catalog.manage`        |
+
+- Amounts are integers in minor units. A body with any price or cost names its `currency`, which must be the company's.
+- `cost` appears in responses only with `catalog.costs.read`; `costsVisible` says whether it was included. Sending `cost` without it gives `403 COSTS_FORBIDDEN`.
+- Products accept and return `customFields`; categories too.
+- New error codes: `UNIT_CODE_TAKEN`, `UNIT_IN_USE`, `UNIT_LIMIT`, `BRAND_NAME_TAKEN`, `BRAND_IN_USE`, `CATEGORY_NAME_TAKEN`, `CATEGORY_DEPTH`, `CATEGORY_CYCLE`, `CATEGORY_PARENT_INACTIVE`, `CATEGORY_HAS_CHILDREN`, `CATEGORY_IN_USE`, `CATEGORY_LIMIT`, `SKU_TAKEN`, `SKU_INVALID`, `BARCODE_TAKEN`, `PACKAGING_INVALID`, `PACKAGING_LOCKED`, `COSTS_FORBIDDEN`, `VERSION_CONFLICT`, `PRODUCT_INCOMPLETE`, `PRODUCT_REFERENCE_INACTIVE`, `PRODUCT_NAME_REQUIRED`, `INVALID_STATUS_TRANSITION`, `BULK_INVALID`, `BULK_STATUS_REFUSED`, `CURRENCY_REQUIRED`, `CURRENCY_MISMATCH`, `CURRENCY_LOCKED`, `INVALID_EXPIRY_WINDOWS`.
+
+Rules: [PHASE-3.md](PHASE-3.md).
+
+## Inventory
+
+| Operation                                                                                              | Access                                              |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| `GET /tenant/inventory/opening-stock` (page, `locationId`), `GET /tenant/inventory/opening-stock/{id}` | `inventory.read` (branch), permitted locations only |
+| `POST /tenant/inventory/opening-stock`                                                                 | `inventory.adjust` at that location                 |
+| `GET /tenant/batches` (`productId`, `q`, `limit`), earliest expiry first                               | `inventory.read` (branch)                           |
+
+- Quantities are whole numbers of a packaging level; the API stores whole base units.
+- `cost` in lines, documents and batches only with `catalog.costs.read` (`costsVisible`).
+- `clientRequestId` makes a repeated post return the first document.
+- Products return `tracksBatches` and `stockStarted`, and accept an optional `tracksBatches`.
+- `PUT /tenant/locations/{id}/status` to inactive now refuses a location with stock (`409 LOCATION_HAS_STOCK`).
+- New error codes: `OPENING_STOCK_INVALID` (with `[{ line, code }]`), `BATCH_EXPIRY_MISMATCH`, `BATCH_MANUFACTURING_MISMATCH`, `LOCATION_INACTIVE`, `LOCATION_HAS_STOCK`, `INSUFFICIENT_STOCK`, `TRACKING_LOCKED`.
 
 ## Platform
 
