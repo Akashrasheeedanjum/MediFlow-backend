@@ -32,6 +32,22 @@ Taken from the analysis because they keep every option open. Change them here if
 
 Still open for phase 5: several taxes on one line, yearly restart of numbers.
 
+## Phase 2d, approved on 2026-12-02
+
+Details in [PHASE-2D.md](PHASE-2D.md).
+
+| Topic                | Decision                                                                                                        |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Storage              | Definitions in their own collection. Values on the business record under `customFields`, keyed by the field key |
+| First entities       | Employees and locations, as the reference integration. No new business modules                                  |
+| Types                | text, long_text, number, decimal, boolean, date, date_time, select, multi_select, email, phone, url             |
+| Decimals             | Strings in the API, Decimal128 in the database                                                                  |
+| Required fields      | Checked on create and on every edit through the record's form. Status-only operations are exempt                |
+| Permissions          | `customFields.read` for all ten starting roles, `customFields.manage` for Owner and Company Admin, company-wide |
+| Deletion             | Never. Definitions are deactivated, keys stay reserved, stored values stay readable                             |
+| Fixed after creation | Key, entity and type                                                                                            |
+| Compatibility        | Existing records and requests work unchanged. Records are never rewritten to add custom fields                  |
+
 ## Open
 
 All questions of the analysis are in `docs/product/MEDIFLOW-PRODUCT-OVERVIEW.md`, outside this repository.

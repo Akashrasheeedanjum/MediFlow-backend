@@ -8,6 +8,8 @@ import type { TenantScope } from '../../../core/tenancy/tenant-scope';
 import type { Stored } from '../../../infrastructure/database/models/schema.util';
 import { isDuplicateKey, oid } from '../../../infrastructure/database/repositories/mongo.util';
 import { TenantScopedRepository } from '../../../infrastructure/database/repositories/tenant-scoped.repository';
+import type { CustomFieldValues } from '../../custom-fields/domain/values';
+import { fromStoredValues, toStoredValues } from '../../custom-fields/infrastructure/stored-values';
 import type {
   Location,
   LocationDetails,
@@ -28,6 +30,7 @@ const toLocation = (row: Stored<LocationRecord>): Location => ({
   city: row.city,
   openingHours: row.openingHours.map(({ day, opens, closes }) => ({ day, opens, closes })),
   status: row.status,
+  customFields: fromStoredValues(row.customFields),
   createdAt: row.createdAt,
 });
 const orNull = (row: Stored<LocationRecord> | null) => (row ? toLocation(row) : null);
@@ -71,19 +74,35 @@ export class MongoLocationRepository
     return orNull(await this.findOneIn(scope.tenant, within(scope, { _id: oid(id) })));
   }
 
-  async create(scope: TenantScope, input: LocationDetails & Pick<Location, 'type' | 'code'>) {
+  async create(
+    scope: TenantScope,
+    input: LocationDetails & Pick<Location, 'type' | 'code'>,
+    customFields: CustomFieldValues,
+  ) {
     try {
       const { type, code } = input;
-      return toLocation(await this.insertIn(scope, { type, code, ...detailsOf(input) }));
+      const values = {
+        type,
+        code,
+        ...detailsOf(input),
+        customFields: toStoredValues(customFields),
+      };
+      return toLocation(await this.insertIn(scope, values));
     } catch (error) {
       if (isDuplicateKey(error)) throw conflict('LOCATION_CODE_TAKEN', 'This code is in use');
       throw error;
     }
   }
 
-  async update(scope: LocationScope, id: string, details: LocationDetails) {
+  async update(
+    scope: LocationScope,
+    id: string,
+    details: LocationDetails,
+    customFields: CustomFieldValues,
+  ) {
     const where = within(scope, { _id: oid(id) });
-    return orNull(await this.updateOneIn(scope.tenant, where, detailsOf(details)));
+    const values = { ...detailsOf(details), customFields: toStoredValues(customFields) };
+    return orNull(await this.updateOneIn(scope.tenant, where, values));
   }
 
   async setStatus(scope: LocationScope, id: string, status: LocationStatus) {

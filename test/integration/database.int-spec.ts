@@ -30,6 +30,8 @@ describe('database', () => {
     expect(collections.map(({ name }) => name).sort()).toEqual([
       'audit_logs',
       'company_settings',
+      'custom_field_counters',
+      'custom_field_definitions',
       'document_counters',
       'document_series',
       'employees',

@@ -11,6 +11,7 @@ import { DocumentNumberService } from '../../src/modules/settings/application/do
 import { CompanySettingsRepository } from '../../src/modules/settings/domain/company-settings';
 import { DocumentSeriesRepository } from '../../src/modules/settings/domain/document-number';
 import { TaxClassRepository } from '../../src/modules/settings/domain/tax';
+import { CustomFieldRepository } from '../../src/modules/custom-fields/domain/definition';
 import { InvitationRepository } from '../../src/modules/tenancy/domain/repositories/tenant.repository';
 import { createDatabaseContext, type DatabaseContext } from '../utils/database-context';
 
@@ -122,6 +123,42 @@ describe('tenant isolation in the data layer', () => {
       expect(await next(b)).toBe('ORD-000001');
     });
 
+    it('cannot read, change, deactivate or reorder another tenant’s custom fields', async () => {
+      const fields = db.get(CustomFieldRepository);
+      const details = {
+        label: 'Shelf',
+        description: '',
+        placeholder: '',
+        required: false,
+        validation: {},
+        options: [],
+        defaultValue: null,
+      };
+      const own = await fields.create(a, {
+        entity: 'employee',
+        key: 'shelf',
+        type: 'text',
+        order: 1,
+        ...details,
+      });
+      expect(await fields.findById(b, own.id)).toBeNull();
+      expect(await fields.list(b, {})).toEqual([]);
+      expect(await fields.update(b, own.id, { ...details, label: 'hacked' })).toBeNull();
+      expect(await fields.setStatus(b, own.id, 'inactive')).toBeNull();
+      await fields.setOrder(b, own.id, 99);
+      expect(await fields.findById(a, own.id)).toEqual(own);
+      const run = db.get(TransactionRunner);
+      expect(await run.run(() => fields.claimPosition(b, 'employee'))).toBe(1);
+      const same = await fields.create(b, {
+        entity: 'employee',
+        key: 'shelf',
+        type: 'text',
+        order: 1,
+        ...details,
+      });
+      expect(same.id).not.toBe(own.id);
+    });
+
     it('keeps tenant roles out of platform role lookups', async () => {
       const role = await newRole('not-platform');
       expect(await db.get(PlatformRoleRepository).findByIds([role.id])).toEqual([]);
@@ -155,6 +192,8 @@ describe('tenant isolation in the data layer', () => {
       'TaxClass',
       'DocumentSeries',
       'DocumentCounter',
+      'CustomFieldDefinition',
+      'CustomFieldCounter',
     ])('%s', (name) => {
       const m = () => db.connection.model<Record<string, unknown>>(name);
       const _id = new Types.ObjectId();
@@ -209,6 +248,8 @@ describe('tenant isolation in the data layer', () => {
       'TaxClass',
       'DocumentSeries',
       'DocumentCounter',
+      'CustomFieldDefinition',
+      'CustomFieldCounter',
     ])('%s rejects a null tenant', async (name) => {
       const query = async () => await db.connection.model(name).find({ tenantId: null });
       await expect(query).rejects.toThrow('Tenant isolation');

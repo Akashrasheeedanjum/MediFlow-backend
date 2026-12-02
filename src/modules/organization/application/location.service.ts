@@ -7,6 +7,7 @@ import { locationScopeFor } from '../../../core/tenancy/location-scope';
 import type { TenantAccess } from '../../../core/tenancy/tenant-access';
 import { PERMISSION } from '../../access-control/domain/constants/permission-catalog';
 import { AuditLog } from '../../audit/domain/audit-log';
+import { CustomFieldValuesService } from '../../custom-fields/application/custom-field-values.service';
 import {
   LocationRepository,
   type Location,
@@ -15,12 +16,16 @@ import {
   type LocationStatus,
 } from '../domain/location';
 
+/** `customFields` is checked against the company's definitions of the entity `location`. */
+export type LocationInput = LocationDetails & { customFields?: unknown };
+
 @Injectable()
 export class LocationService {
   constructor(
     private readonly locations: LocationRepository,
     private readonly transactions: TransactionRunner,
     private readonly audit: AuditLog,
+    private readonly customFields: CustomFieldValuesService,
   ) {}
 
   page(
@@ -40,19 +45,29 @@ export class LocationService {
 
   create(
     actor: TenantActor,
-    input: LocationDetails & Pick<Location, 'type' | 'code'>,
+    { customFields, ...input }: LocationInput & Pick<Location, 'type' | 'code'>,
   ): Promise<Location> {
     return this.transactions.run(async () => {
-      const location = await this.locations.create(actor.tenant.scope, input);
+      const scope = actor.tenant.scope;
+      const values = await this.customFields.prepare(scope, 'location', customFields, null);
+      const location = await this.locations.create(scope, input, values);
       await this.record(actor, 'location.created', location);
       return location;
     });
   }
 
-  update(actor: TenantActor, id: string, details: LocationDetails): Promise<Location> {
-    return this.transactions.run(async () => {
+  update(actor: TenantActor, id: string, { customFields, ...details }: LocationInput) {
+    return this.transactions.run(async (): Promise<Location> => {
       const scope = locationScopeFor(actor.tenant, PERMISSION.locationsManage);
-      const location = await this.locations.update(scope, id, details);
+      const stored = await this.locations.findById(scope, id);
+      if (!stored) throw notFound('Location');
+      const values = await this.customFields.prepare(
+        scope.tenant,
+        'location',
+        customFields,
+        stored.customFields,
+      );
+      const location = await this.locations.update(scope, id, details, values);
       if (!location) throw notFound('Location');
       await this.record(actor, 'location.updated', location);
       return location;

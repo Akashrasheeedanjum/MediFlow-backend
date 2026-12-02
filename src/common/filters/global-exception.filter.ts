@@ -70,6 +70,7 @@ function toProblem(exception: unknown): Problem {
       status: KIND_STATUS[exception.kind],
       code: exception.code,
       message: exception.message,
+      details: exception.details,
     };
   }
   if (exception instanceof HttpException) {

@@ -24,6 +24,8 @@
 
 **First platform admin.** `pnpm admin:create` on the server → email with a link → the person sets a password.
 
+**Custom fields.** Owner or Company Admin adds a field to employees or locations → it appears in their forms → values are checked and saved with the record. Deactivating hides the field from forms; stored values stay and are shown read-only. A required field added later is asked for at the record's next edit.
+
 **Branch staff.** Invitation with roles per location → the person sees only those locations and their employees.
 
 **Self-registration**, when switched on. Register → verify → create company → usable at once, or pending until the platform approves it.

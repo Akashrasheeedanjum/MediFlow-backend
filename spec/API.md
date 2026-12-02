@@ -1,6 +1,6 @@
 # API
 
-Base path `/api/v1`. Full details: Swagger at `/api/docs`, or `docs/api/openapi.json`. 62 operations.
+Base path `/api/v1`. Full details: Swagger at `/api/docs`, or `docs/api/openapi.json`. 69 operations.
 
 Access: **Public** = no login, **User** = signed in, **permission** = needs it in the whole selected company, **permission (branch)** = needs it at one location at least, and sees only the permitted ones, **Platform** = needs a platform permission.
 
@@ -74,6 +74,16 @@ Access: **Public** = no login, **User** = signed in, **permission** = needs it i
 | `PUT /tenant/settings/numbering/{type}`                                       | `settings.manage`        |
 
 `options` lists the currencies with their decimal places and the time zones that the server accepts.
+
+## Custom fields
+
+| Operation                                                                                          | Access                       |
+| -------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `GET /tenant/custom-fields/options`, `GET /tenant/custom-fields`, `GET /tenant/custom-fields/{id}` | `customFields.read` (branch) |
+| `POST /tenant/custom-fields`, `PUT /tenant/custom-fields/{id}`                                     | `customFields.manage`        |
+| `PUT /tenant/custom-fields/{id}/status`, `PUT /tenant/custom-fields/order`                         | `customFields.manage`        |
+
+There is no delete. `PUT /tenant/custom-fields/{id}` refuses key, entity and type. Employees and locations accept an optional `customFields` object on create and update and always return `customFields`; writing them needs the record's own permission. Rules in [PHASE-2D.md](PHASE-2D.md).
 
 ## Platform
 

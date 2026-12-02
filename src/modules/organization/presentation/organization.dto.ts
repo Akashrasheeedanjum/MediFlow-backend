@@ -18,6 +18,11 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { PageQueryDto } from '../../../common/dto/page-query.dto';
+import {
+  CustomFieldsInput,
+  CustomFieldsOutput,
+  type CustomFieldsJson,
+} from '../../custom-fields/presentation/custom-field-values.dto';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 const OBJECT_ID = /^[a-f\d]{24}$/;
@@ -77,6 +82,9 @@ export class LocationDetailsDto {
   @ValidateNested({ each: true })
   @Type(() => OpeningHoursDto)
   openingHours: OpeningHoursDto[] = [];
+
+  @CustomFieldsInput()
+  customFields?: Record<string, unknown>;
 }
 
 export class CreateLocationDto extends LocationDetailsDto {
@@ -133,6 +141,7 @@ export class LocationDto {
   @ApiProperty() city: string;
   @ApiProperty({ type: [OpeningHoursDto] }) openingHours: OpeningHoursDto[];
   @ApiProperty({ enum: ['active', 'inactive'] }) status: 'active' | 'inactive';
+  @CustomFieldsOutput() customFields: CustomFieldsJson;
   @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;
 }
 
@@ -174,6 +183,9 @@ export class EmployeeDetailsDto extends ActiveStatusDto {
   @ArrayMaxSize(100)
   @Matches(OBJECT_ID, { each: true })
   locationIds: string[];
+
+  @CustomFieldsInput()
+  customFields?: Record<string, unknown>;
 }
 
 export class LinkLoginDto {
@@ -193,5 +205,6 @@ export class EmployeeDto {
   @ApiProperty({ type: [String] }) locationIds: string[];
   @ApiProperty({ enum: ['active', 'inactive'] }) status: 'active' | 'inactive';
   @ApiProperty() hasLogin: boolean;
+  @CustomFieldsOutput() customFields: CustomFieldsJson;
   @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;
 }

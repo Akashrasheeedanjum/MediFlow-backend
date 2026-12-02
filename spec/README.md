@@ -9,6 +9,7 @@ Start here. Each topic has one file, and each fact is written in one place.
 | [ROADMAP.md](ROADMAP.md)     | What comes next, and how is it built?                                    |
 | [PHASE-2B.md](PHASE-2B.md)   | How are platform, locations, branch roles and employees secured?         |
 | [PHASE-2C.md](PHASE-2C.md)   | How do currency, time zone, tax classes and document numbers work?       |
+| [PHASE-2D.md](PHASE-2D.md)   | How are custom fields defined, stored and checked?                       |
 | [STRUCTURE.md](STRUCTURE.md) | Where is what in the code?                                               |
 | [ROLES.md](ROLES.md)         | Who may do what, today and as planned?                                   |
 | [DATABASE.md](DATABASE.md)   | Which collections and rules exist?                                       |

@@ -7,6 +7,8 @@ export class DomainError extends Error {
     readonly kind: ErrorKind,
     readonly code: string,
     message: string,
+    /** Safe to show, like the message. For example, which fields failed and why. */
+    readonly details?: unknown,
   ) {
     super(message);
     this.name = 'DomainError';

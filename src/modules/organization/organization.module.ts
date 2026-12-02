@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AccessControlModule } from '../access-control/access-control.module';
+import { CustomFieldsModule } from '../custom-fields/custom-fields.module';
 import { EmployeeService } from './application/employee.service';
 import { LocationService } from './application/location.service';
 import { EmployeeRepository } from './domain/employee';
@@ -23,6 +24,7 @@ import { LocationsController } from './presentation/locations.controller';
       { name: EMPLOYEE_MODEL, schema: employeeSchema },
     ]),
     AccessControlModule,
+    CustomFieldsModule,
   ],
   controllers: [LocationsController, EmployeesController],
   providers: [

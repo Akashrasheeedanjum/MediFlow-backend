@@ -15,6 +15,7 @@ import { toTenantActor } from '../../../common/utils/request-actor';
 import { toPage } from '../../../common/utils/to-page';
 import type { TenantAccess } from '../../../core/tenancy/tenant-access';
 import { PERMISSION } from '../../access-control/domain/constants/permission-catalog';
+import { toCustomFieldsJson } from '../../custom-fields/presentation/custom-field-values.dto';
 import { LocationService } from '../application/location.service';
 import type { Location } from '../domain/location';
 import {
@@ -28,6 +29,7 @@ import {
 const toDto = (location: Location): LocationDto => ({
   ...location,
   openingHours: [...location.openingHours],
+  customFields: toCustomFieldsJson(location.customFields),
 });
 
 @ApiTags('locations')

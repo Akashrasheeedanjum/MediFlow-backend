@@ -2,6 +2,7 @@ import type { Connection } from 'mongoose';
 
 import { phase2b } from './0002-phase-2b';
 import { phase2c } from './0003-phase-2c';
+import { phase2d } from './0004-phase-2d';
 
 export interface Migration {
   readonly id: string;
@@ -21,4 +22,5 @@ export const migrations: readonly Migration[] = [
   },
   phase2b,
   phase2c,
+  phase2d,
 ];

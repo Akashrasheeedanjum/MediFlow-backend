@@ -2,6 +2,20 @@
 
 Newest first. Add an entry after every task: what, why, files, tests, what is left.
 
+## 2026-12-02: Phase 2d, custom fields
+
+- Architecture approved first: [PHASE-2D.md](PHASE-2D.md), decisions in [DECISIONS.md](DECISIONS.md). New module `src/modules/custom-fields`.
+- Definitions in `custom_field_definitions`, unique per company, entity and key, also for inactive ones. A counter per entity keeps the limit of 100 under parallel creation. No delete; key, entity and type cannot change.
+- Twelve types. Decimals are strings in the API and Decimal128 in the database. Rules per type, options that can be deactivated but not removed, defaults checked like values.
+- Values on employees and locations in `customFields`. Merge on update, unknown and inactive keys refused, stored values of inactive fields kept, required fields checked on create and form edits but not on status changes. Old records are read as `{}` and not rewritten.
+- Permissions `customFields.read` (all starting roles) and `customFields.manage` (owner, admin). Migration 0004 for existing companies. `DomainError` can carry `details`, so every failing key is reported.
+- **Tests:** unit 112, integration 344, E2E 195. New: every type and rule, merge semantics, prototype keys, parallel duplicate keys, the limit under parallel creation, concurrent edits of one record, isolation by repository and schema guard, migration 0004 on old data, access by role and company in E2E.
+- **Fault injection** on a separate copy: 31 deliberate faults, all detected; two only after tests were added (a company-wide reader creating fields, and values checked against another entity's fields).
+- **Found while testing:** class-transformer gives a validation DTO every declared rule as `undefined`, which the domain first took as rules that had been sent. Fixed in the domain, with a unit test. An organization test's custom role listed "all cashier permissions" and needed `customFields.read` as well; the privilege check was right.
+- All runs used copies in a temporary folder and in-memory databases. Nothing was applied to Atlas.
+- After approval, migration 0004 and the seed were applied to the development database on Atlas (`mediflow_dev`), with a backup of roles, permissions and applied migrations taken first, outside the repositories. Checked afterwards: both collections and their indexes, the two permissions, read on every starting role, manage on owners and admins only, old custom roles unchanged, no employee or location rewritten.
+- **Left:** form builder (phase 7); filters by custom fields.
+
 ## 2026-12-02: Phase 2c, settings core
 
 - Architecture: [PHASE-2C.md](PHASE-2C.md). New module `src/modules/settings`.

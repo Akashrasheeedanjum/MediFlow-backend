@@ -13,8 +13,12 @@ import type { TenantAccess } from '../../../core/tenancy/tenant-access';
 import { PERMISSION } from '../../access-control/domain/constants/permission-catalog';
 import { TenantMembershipRepository } from '../../access-control/domain/repositories/membership.repository';
 import { AuditLog } from '../../audit/domain/audit-log';
+import { CustomFieldValuesService } from '../../custom-fields/application/custom-field-values.service';
 import { EmployeeRepository, type Employee, type EmployeeDetails } from '../domain/employee';
 import { LocationRepository } from '../domain/location';
+
+/** `customFields` is checked against the company's definitions of the entity `employee`. */
+export type EmployeeInput = EmployeeDetails & { customFields?: unknown };
 
 const outside = () =>
   forbidden('LOCATION_FORBIDDEN', 'You cannot manage employees of this location');
@@ -33,6 +37,7 @@ export class EmployeeService {
     private readonly memberships: TenantMembershipRepository,
     private readonly transactions: TransactionRunner,
     private readonly audit: AuditLog,
+    private readonly customFields: CustomFieldValuesService,
   ) {}
 
   async page(
@@ -54,22 +59,33 @@ export class EmployeeService {
     return visible(scope, employee);
   }
 
-  create(actor: TenantActor, input: EmployeeDetails): Promise<Employee> {
+  create(actor: TenantActor, { customFields, ...input }: EmployeeInput): Promise<Employee> {
     const scope = locationScopeFor(actor.tenant, PERMISSION.employeesManage);
     return this.transactions.run(async () => {
       const details = await this.checked(scope, input);
-      const employee = await this.employees.create(scope, details);
+      const values = await this.customFields.prepare(scope.tenant, 'employee', customFields, null);
+      const employee = await this.employees.create(scope, details, values);
       await this.record(actor, 'employee.created', employee.id);
       return employee;
     });
   }
 
-  update(actor: TenantActor, id: string, input: EmployeeDetails): Promise<Employee> {
+  update(
+    actor: TenantActor,
+    id: string,
+    { customFields, ...input }: EmployeeInput,
+  ): Promise<Employee> {
     const scope = locationScopeFor(actor.tenant, PERMISSION.employeesManage);
     return this.transactions.run(async () => {
       const details = await this.checked(scope, input);
-      await this.requireManageable(scope, id);
-      const employee = await this.employees.update(scope, id, details);
+      const stored = await this.requireManageable(scope, id);
+      const values = await this.customFields.prepare(
+        scope.tenant,
+        'employee',
+        customFields,
+        stored.customFields,
+      );
+      const employee = await this.employees.update(scope, id, details, values);
       if (!employee) throw notFound('Employee');
       await this.record(actor, 'employee.updated', id);
       return employee;
@@ -101,10 +117,11 @@ export class EmployeeService {
     return { ...input, locationIds };
   }
 
-  private async requireManageable(scope: LocationScope, id: string): Promise<void> {
+  private async requireManageable(scope: LocationScope, id: string): Promise<Employee> {
     const employee = await this.employees.findById(scope, id);
     if (!employee) throw notFound('Employee');
     if (!covers(scope, employee.locationIds)) throw outside();
+    return employee;
   }
 
   private record(actor: TenantActor, action: string, id: string): Promise<void> {

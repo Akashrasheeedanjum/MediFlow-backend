@@ -6,8 +6,8 @@
 | 2a    | Frontend only: design system, shell, sign-in, company selection               | ✅      |
 | 2b    | Platform administration, roles, locations, branch access, employees, adapters | ✅      |
 | 2c    | Settings core: currency, time zone, tax, document numbers                     | ✅      |
-| 2d    | Storage and API for custom fields                                             | ⬜ next |
-| 3     | Products and inventory                                                        | ⬜      |
+| 2d    | Storage and API for custom fields                                             | ✅      |
+| 3     | Products and inventory                                                        | ⬜ next |
 | 4     | Suppliers and purchasing                                                      | ⬜      |
 | 5     | POS and sales                                                                 | ⬜      |
 | 6     | Online store and marketing                                                    | ⬜      |
@@ -33,6 +33,7 @@
 1. Read `spec/README.md`, then the main README, then the analysis in `docs/` next to the repositories.
 2. Answer the open questions of the next phase.
 3. Build one module at a time, in the order given in the README: domain, persistence, use cases, endpoints, tests.
+   A module whose records carry custom fields adds `customFields: customFieldsPath` to its schema, calls `CustomFieldValuesService.prepare` in its create and update transactions, and turns its entity on in `AVAILABLE_ENTITIES` (see PHASE-2D).
 4. Every tenant-owned collection needs isolation tests.
 5. Run `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
 6. Run `pnpm openapi:export`, then `pnpm api:generate` in the frontend.

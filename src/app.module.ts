@@ -14,6 +14,7 @@ import { MailModule } from './infrastructure/messaging/mail/mail.module';
 import { AccessControlModule } from './modules/access-control/access-control.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CustomFieldsModule } from './modules/custom-fields/custom-fields.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { OrganizationModule } from './modules/organization/organization.module';
 import { PlatformModule } from './modules/platform/platform.module';
@@ -44,6 +45,7 @@ import { TenancyModule } from './modules/tenancy/tenancy.module';
     AuditModule,
     IdentityModule,
     AccessControlModule,
+    CustomFieldsModule,
     OrganizationModule,
     PlatformModule,
     SettingsModule,

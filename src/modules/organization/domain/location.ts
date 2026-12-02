@@ -1,6 +1,7 @@
 import type { Page, PageQuery } from '../../../core/contracts/pagination';
 import type { LocationScope } from '../../../core/tenancy/location-scope';
 import type { TenantScope } from '../../../core/tenancy/tenant-scope';
+import type { CustomFieldValues } from '../../custom-fields/domain/values';
 
 export type LocationType = 'branch' | 'warehouse';
 export type LocationStatus = 'active' | 'inactive';
@@ -26,6 +27,8 @@ export interface Location extends LocationDetails {
   readonly type: LocationType;
   readonly code: string;
   readonly status: LocationStatus;
+  /** Values by field key, including those of inactive fields. */
+  readonly customFields: CustomFieldValues;
   readonly createdAt: Date;
 }
 
@@ -45,11 +48,14 @@ export abstract class LocationRepository {
   abstract create(
     scope: TenantScope,
     input: LocationDetails & Pick<Location, 'type' | 'code'>,
+    customFields: CustomFieldValues,
   ): Promise<Location>;
+  /** Replaces all custom field values with the prepared ones. */
   abstract update(
     scope: LocationScope,
     id: string,
     details: LocationDetails,
+    customFields: CustomFieldValues,
   ): Promise<Location | null>;
   abstract setStatus(
     scope: LocationScope,

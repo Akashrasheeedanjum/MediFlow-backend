@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-02, after phase 2c.
+Last updated: 2026-12-02, after phase 2d.
 
 ## Legend
 
@@ -21,7 +21,7 @@ Last updated: 2026-12-02, after phase 2c.
 | Employees                              | ✅    | Records with or without a login, limited by branch                                            |                                              |
 | Settings core                          | ✅    | Currency, time zone, tax included or added, rounding, tax classes, document numbers           | Price, inventory and POS settings            |
 | Files, notifications, background jobs  | 🟡    | Contracts for mail and file storage                                                           | Providers, notifications, jobs               |
-| Custom fields                          | ⬜    |                                                                                               | Everything                                   |
+| Custom fields                          | ✅    | Twelve types, rules, options, order, deactivation, values on employees and locations          | Form builder, filters, unique values         |
 | Catalog, inventory, batches, transfers | ⬜    |                                                                                               | Everything                                   |
 | Suppliers, purchasing, receiving       | ⬜    |                                                                                               | Everything                                   |
 | POS, sales, customers, returns         | ⬜    |                                                                                               | Everything                                   |
@@ -48,8 +48,10 @@ Roles in detail: [ROLES.md](ROLES.md).
 - Rate limiting counts in memory, so it is per server instance.
 - Reports and bulk imports need an extension of the tenant schema guard, which blocks joins and bulk writes.
 - Audit logs are kept forever until a retention rule is decided.
+- A required custom field added later makes the next edit of an older record fail until the value is given, also for API clients that do not send `customFields`. Status-only operations are not affected.
+- Lists cannot be filtered or sorted by custom fields yet.
 - Cookies and HTTPS have not been tested on real domains.
 
 ## Tests
 
-Last run: unit 51, integration 275, E2E 156, all passed. They use a temporary local database. Migrations 0002 and 0003 and the seed have been applied to the development database on Atlas.
+Last run: unit 112, integration 344, E2E 195, all passed. They use a temporary local database. Migrations 0002 to 0004 and the seed have been applied to the development database on Atlas.

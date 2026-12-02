@@ -15,6 +15,7 @@ import { toTenantActor } from '../../../common/utils/request-actor';
 import { toPage } from '../../../common/utils/to-page';
 import type { TenantAccess } from '../../../core/tenancy/tenant-access';
 import { PERMISSION } from '../../access-control/domain/constants/permission-catalog';
+import { toCustomFieldsJson } from '../../custom-fields/presentation/custom-field-values.dto';
 import { EmployeeService } from '../application/employee.service';
 import type { Employee } from '../domain/employee';
 import {
@@ -28,6 +29,7 @@ const toDto = ({ membershipId, ...employee }: Employee): EmployeeDto => ({
   ...employee,
   locationIds: [...employee.locationIds],
   hasLogin: membershipId !== null,
+  customFields: toCustomFieldsJson(employee.customFields),
 });
 
 @ApiTags('employees')

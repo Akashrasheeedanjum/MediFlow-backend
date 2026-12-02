@@ -12,6 +12,8 @@ import type { TenantScope } from '../../../core/tenancy/tenant-scope';
 import type { Stored } from '../../../infrastructure/database/models/schema.util';
 import { isDuplicateKey, oid } from '../../../infrastructure/database/repositories/mongo.util';
 import { TenantScopedRepository } from '../../../infrastructure/database/repositories/tenant-scoped.repository';
+import type { CustomFieldValues } from '../../custom-fields/domain/values';
+import { fromStoredValues, toStoredValues } from '../../custom-fields/infrastructure/stored-values';
 import type { Employee, EmployeeDetails, EmployeeRepository } from '../domain/employee';
 import { EMPLOYEE_MODEL, type EmployeeRecord } from './organization.schemas';
 
@@ -25,6 +27,7 @@ const toEmployee = (row: Stored<EmployeeRecord>): Employee => ({
   locationIds: row.locationIds.map((id) => id.toHexString()),
   status: row.status,
   membershipId: row.membershipId?.toHexString() ?? null,
+  customFields: fromStoredValues(row.customFields),
   createdAt: row.createdAt,
 });
 const orNull = (row: Stored<EmployeeRecord> | null) => (row ? toEmployee(row) : null);
@@ -93,15 +96,22 @@ export class MongoEmployeeRepository
     return orNull(await this.findOneIn(scope.tenant, within(scope, { _id: oid(id) })));
   }
 
-  async create(scope: LocationScope, details: EmployeeDetails) {
+  async create(scope: LocationScope, details: EmployeeDetails, customFields: CustomFieldValues) {
     assertCovers(scope, details.locationIds);
-    return toEmployee(await uniqueNumber(this.insertIn(scope.tenant, valuesOf(details))));
+    const values = { ...valuesOf(details), customFields: toStoredValues(customFields) };
+    return toEmployee(await uniqueNumber(this.insertIn(scope.tenant, values)));
   }
 
-  async update(scope: LocationScope, id: string, details: EmployeeDetails) {
+  async update(
+    scope: LocationScope,
+    id: string,
+    details: EmployeeDetails,
+    customFields: CustomFieldValues,
+  ) {
     assertCovers(scope, details.locationIds);
     const where = entirelyWithin(scope, { _id: oid(id) });
-    return orNull(await uniqueNumber(this.updateOneIn(scope.tenant, where, valuesOf(details))));
+    const values = { ...valuesOf(details), customFields: toStoredValues(customFields) };
+    return orNull(await uniqueNumber(this.updateOneIn(scope.tenant, where, values)));
   }
 
   async link(scope: LocationScope, id: string, membershipId: string | null) {

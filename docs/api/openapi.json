@@ -121,6 +121,522 @@
         ]
       }
     },
+    "/api/v1/tenant/custom-fields/options": {
+      "get": {
+        "operationId": "CustomFields_options",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CustomFieldOptionsDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "custom-fields"
+        ]
+      }
+    },
+    "/api/v1/tenant/custom-fields": {
+      "get": {
+        "operationId": "CustomFields_list",
+        "parameters": [
+          {
+            "name": "entity",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "product",
+                "category",
+                "supplier",
+                "customer",
+                "purchase-order",
+                "sale",
+                "employee",
+                "location"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CustomFieldDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "custom-fields"
+        ]
+      },
+      "post": {
+        "operationId": "CustomFields_create",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomFieldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CustomFieldDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "custom-fields"
+        ]
+      }
+    },
+    "/api/v1/tenant/custom-fields/order": {
+      "put": {
+        "operationId": "CustomFields_reorder",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomFieldOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CustomFieldDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "custom-fields"
+        ]
+      }
+    },
+    "/api/v1/tenant/custom-fields/{id}": {
+      "get": {
+        "operationId": "CustomFields_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CustomFieldDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "custom-fields"
+        ]
+      },
+      "put": {
+        "operationId": "CustomFields_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomFieldDetailsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CustomFieldDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "custom-fields"
+        ]
+      }
+    },
+    "/api/v1/tenant/custom-fields/{id}/status": {
+      "put": {
+        "operationId": "CustomFields_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomFieldStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CustomFieldDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "custom-fields"
+        ]
+      }
+    },
     "/api/v1/tenant/locations": {
       "get": {
         "operationId": "Locations_list",
@@ -4740,6 +5256,573 @@
           "meta"
         ]
       },
+      "EntityOptionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "product",
+              "category",
+              "supplier",
+              "customer",
+              "purchase-order",
+              "sale",
+              "employee",
+              "location"
+            ]
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Fields can be created and values stored"
+          }
+        },
+        "required": [
+          "key",
+          "available"
+        ]
+      },
+      "TypeOptionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "text",
+              "long_text",
+              "number",
+              "decimal",
+              "boolean",
+              "date",
+              "date_time",
+              "select",
+              "multi_select",
+              "email",
+              "phone",
+              "url"
+            ]
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "minLength",
+                "maxLength",
+                "min",
+                "max",
+                "scale",
+                "minItems",
+                "maxItems"
+              ]
+            }
+          },
+          "options": {
+            "type": "boolean",
+            "description": "The type has a list of options"
+          }
+        },
+        "required": [
+          "key",
+          "rules",
+          "options"
+        ]
+      },
+      "CustomFieldLimitsDto": {
+        "type": "object",
+        "properties": {
+          "fieldsPerEntity": {
+            "type": "number"
+          },
+          "optionsPerField": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "fieldsPerEntity",
+          "optionsPerField"
+        ]
+      },
+      "CustomFieldOptionsDto": {
+        "type": "object",
+        "properties": {
+          "entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityOptionDto"
+            }
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TypeOptionDto"
+            }
+          },
+          "limits": {
+            "$ref": "#/components/schemas/CustomFieldLimitsDto"
+          }
+        },
+        "required": [
+          "entities",
+          "types",
+          "limits"
+        ]
+      },
+      "FieldValidationOutputDto": {
+        "type": "object",
+        "properties": {
+          "minLength": {
+            "type": "number"
+          },
+          "maxLength": {
+            "type": "number"
+          },
+          "min": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "max": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "scale": {
+            "type": "number"
+          },
+          "minItems": {
+            "type": "number"
+          },
+          "maxItems": {
+            "type": "number"
+          }
+        }
+      },
+      "FieldOptionOutputDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "status"
+        ]
+      },
+      "CustomFieldDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "entity": {
+            "type": "string",
+            "enum": [
+              "product",
+              "category",
+              "supplier",
+              "customer",
+              "purchase-order",
+              "sale",
+              "employee",
+              "location"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "long_text",
+              "number",
+              "decimal",
+              "boolean",
+              "date",
+              "date_time",
+              "select",
+              "multi_select",
+              "email",
+              "phone",
+              "url"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          },
+          "validation": {
+            "$ref": "#/components/schemas/FieldValidationOutputDto"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldOptionOutputDto"
+            }
+          },
+          "defaultValue": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "entity",
+          "key",
+          "type",
+          "label",
+          "description",
+          "placeholder",
+          "required",
+          "order",
+          "status",
+          "validation",
+          "options",
+          "defaultValue",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CustomFieldOrderDto": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "string",
+            "enum": [
+              "product",
+              "category",
+              "supplier",
+              "customer",
+              "purchase-order",
+              "sale",
+              "employee",
+              "location"
+            ]
+          },
+          "ids": {
+            "maxItems": 100,
+            "description": "Every field of the entity, active or not, in the new order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "entity",
+          "ids"
+        ]
+      },
+      "FieldValidationDto": {
+        "type": "object",
+        "properties": {
+          "minLength": {
+            "type": "number",
+            "nullable": true
+          },
+          "maxLength": {
+            "type": "number",
+            "nullable": true
+          },
+          "min": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "nullable": true,
+            "description": "Whole number, decimal string, YYYY-MM-DD or ISO date-time, by type"
+          },
+          "max": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "nullable": true,
+            "description": "Whole number, decimal string, YYYY-MM-DD or ISO date-time, by type"
+          },
+          "scale": {
+            "type": "number",
+            "nullable": true,
+            "description": "Decimal places"
+          },
+          "minItems": {
+            "type": "number",
+            "nullable": true
+          },
+          "maxItems": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "FieldOptionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$",
+            "description": "Cannot change once saved"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "default": "active"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ]
+      },
+      "CreateCustomFieldDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Help text"
+          },
+          "placeholder": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "required": {
+            "type": "boolean",
+            "default": false
+          },
+          "validation": {
+            "$ref": "#/components/schemas/FieldValidationDto"
+          },
+          "options": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldOptionDto"
+            }
+          },
+          "defaultValue": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "nullable": true,
+            "description": "Checked like a value of the field. Forms use it when a record is created"
+          },
+          "entity": {
+            "type": "string",
+            "enum": [
+              "product",
+              "category",
+              "supplier",
+              "customer",
+              "purchase-order",
+              "sale",
+              "employee",
+              "location"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+            "description": "Cannot change once created"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "long_text",
+              "number",
+              "decimal",
+              "boolean",
+              "date",
+              "date_time",
+              "select",
+              "multi_select",
+              "email",
+              "phone",
+              "url"
+            ],
+            "description": "Cannot change once created"
+          }
+        },
+        "required": [
+          "label",
+          "entity",
+          "key",
+          "type"
+        ]
+      },
+      "CustomFieldDetailsDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Help text"
+          },
+          "placeholder": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "required": {
+            "type": "boolean",
+            "default": false
+          },
+          "validation": {
+            "$ref": "#/components/schemas/FieldValidationDto"
+          },
+          "options": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldOptionDto"
+            }
+          },
+          "defaultValue": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "nullable": true,
+            "description": "Checked like a value of the field. Forms use it when a record is created"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "CustomFieldStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
       "OpeningHoursDto": {
         "type": "object",
         "properties": {
@@ -4809,6 +5892,32 @@
               "inactive"
             ]
           },
+          "customFields": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "Text, decimal (\"12.50\"), date, date-time or option key"
+                },
+                {
+                  "type": "number",
+                  "description": "Whole number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Option keys"
+                }
+              ]
+            },
+            "description": "Values by field key, including those of inactive fields"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -4825,6 +5934,7 @@
           "city",
           "openingHours",
           "status",
+          "customFields",
           "createdAt"
         ]
       },
@@ -4858,6 +5968,33 @@
             "items": {
               "$ref": "#/components/schemas/OpeningHoursDto"
             }
+          },
+          "customFields": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "Text, decimal (\"12.50\"), date, date-time or option key"
+                },
+                {
+                  "type": "number",
+                  "description": "Whole number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Option keys"
+                }
+              ],
+              "nullable": true
+            },
+            "description": "Values by field key. A key that is sent sets the value, null clears it, a missing key stays as it is. Decimals are strings."
           },
           "type": {
             "type": "string",
@@ -4907,6 +6044,33 @@
             "items": {
               "$ref": "#/components/schemas/OpeningHoursDto"
             }
+          },
+          "customFields": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "Text, decimal (\"12.50\"), date, date-time or option key"
+                },
+                {
+                  "type": "number",
+                  "description": "Whole number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Option keys"
+                }
+              ],
+              "nullable": true
+            },
+            "description": "Values by field key. A key that is sent sets the value, null clears it, a missing key stays as it is. Decimals are strings."
           }
         },
         "required": [
@@ -4965,6 +6129,32 @@
           "hasLogin": {
             "type": "boolean"
           },
+          "customFields": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "Text, decimal (\"12.50\"), date, date-time or option key"
+                },
+                {
+                  "type": "number",
+                  "description": "Whole number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Option keys"
+                }
+              ]
+            },
+            "description": "Values by field key, including those of inactive fields"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -4980,6 +6170,7 @@
           "locationIds",
           "status",
           "hasLogin",
+          "customFields",
           "createdAt"
         ]
       },
@@ -5022,6 +6213,33 @@
             "items": {
               "type": "string"
             }
+          },
+          "customFields": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "Text, decimal (\"12.50\"), date, date-time or option key"
+                },
+                {
+                  "type": "number",
+                  "description": "Whole number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Option keys"
+                }
+              ],
+              "nullable": true
+            },
+            "description": "Values by field key. A key that is sent sets the value, null clears it, a missing key stays as it is. Decimals are strings."
           }
         },
         "required": [

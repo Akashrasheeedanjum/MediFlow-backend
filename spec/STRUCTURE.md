@@ -23,6 +23,7 @@ MediFlow-backend/
 │       ├── organization/     locations and employees
 │       ├── platform/         platform settings
 │       ├── settings/         currency, time zone, tax classes, document numbers
+│       ├── custom-fields/    field definitions and the checks of their values
 │       └── audit/            append-only log
 └── test/                     unit, integration, e2e, config, utils
 ```
@@ -60,3 +61,6 @@ A module has only the layers it needs. ESLint checks these imports.
 | Migrations                            | `src/infrastructure/database/migrations/migrations.ts`                 |
 | Tax calculation                       | `src/modules/settings/domain/tax.ts`                                   |
 | Issuing document numbers              | `src/modules/settings/application/document-number.service.ts`          |
+| Field types and available entities    | `src/modules/custom-fields/domain/catalog.ts`                          |
+| Checking custom field values          | `src/modules/custom-fields/domain/values.ts`                           |
+| Using custom fields in a module       | `src/modules/custom-fields/application/custom-field-values.service.ts` |

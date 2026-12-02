@@ -1,6 +1,10 @@
 import { Schema, type Types } from 'mongoose';
 import { schemaOptions } from '../../../infrastructure/database/models/schema.util';
 import { tenantOwned } from '../../../infrastructure/database/models/tenant-owned.plugin';
+import {
+  customFieldsPath,
+  type StoredCustomFields,
+} from '../../custom-fields/infrastructure/stored-values';
 import type { EmployeeDetails } from '../domain/employee';
 import type { LocationDetails, LocationStatus, LocationType } from '../domain/location';
 
@@ -9,12 +13,14 @@ export interface LocationRecord extends LocationDetails {
   type: LocationType;
   code: string;
   status: LocationStatus;
+  customFields?: StoredCustomFields;
 }
 
 export interface EmployeeRecord extends Omit<EmployeeDetails, 'locationIds'> {
   tenantId: Types.ObjectId;
   locationIds: Types.ObjectId[];
   membershipId?: Types.ObjectId;
+  customFields?: StoredCustomFields;
 }
 
 export const LOCATION_MODEL = 'Location';
@@ -42,6 +48,7 @@ export const locationSchema = new Schema(
     city: text(100),
     openingHours: { type: [hours], default: [] },
     status: { type: String, enum: ['active', 'inactive'], default: 'active', required: true },
+    customFields: customFieldsPath,
   },
   schemaOptions('locations'),
 );
@@ -59,6 +66,7 @@ export const employeeSchema = new Schema(
     locationIds: { type: [Schema.Types.ObjectId], required: true },
     status: { type: String, enum: ['active', 'inactive'], default: 'active', required: true },
     membershipId: { type: Schema.Types.ObjectId },
+    customFields: customFieldsPath,
   },
   schemaOptions('employees'),
 );
