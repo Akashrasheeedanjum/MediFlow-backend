@@ -1,21 +1,21 @@
 # Roadmap
 
-| Phase | Content                                                                       | State   |
-| ----- | ----------------------------------------------------------------------------- | ------- |
-| 1     | Foundation, authentication, tenancy                                           | ✅      |
-| 2a    | Frontend only: design system, shell, sign-in, company selection               | ✅      |
-| 2b    | Platform administration, roles, locations, branch access, employees, adapters | ✅      |
-| 2c    | Settings core: currency, time zone, tax, document numbers                     | ✅      |
-| 2d    | Storage and API for custom fields                                             | ✅      |
-| 3a    | Units, categories, brands, catalog permissions, currency lock, expiry windows | ✅      |
-| 3b    | Products: SKU, barcodes, packaging, prices, costs, versions                   | ✅      |
-| 3c    | Stock ledger, batches, opening stock, location guard                          | ✅      |
-| 3d–3g | Stock views, adjustments, transfers, reports                                  | ✅      |
-| 4     | Suppliers and purchasing                                                      | ⬜ next |
-| 5     | POS and sales                                                                 | ⬜      |
-| 6     | Online store and marketing                                                    | ⬜      |
-| 7     | Dashboard, reports, form builder                                              | ⬜      |
-| 8     | Hardening and release                                                         | ⬜      |
+| Phase | Content                                                                       | State                                                |
+| ----- | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 1     | Foundation, authentication, tenancy                                           | ✅                                                   |
+| 2a    | Frontend only: design system, shell, sign-in, company selection               | ✅                                                   |
+| 2b    | Platform administration, roles, locations, branch access, employees, adapters | ✅                                                   |
+| 2c    | Settings core: currency, time zone, tax, document numbers                     | ✅                                                   |
+| 2d    | Storage and API for custom fields                                             | ✅                                                   |
+| 3a    | Units, categories, brands, catalog permissions, currency lock, expiry windows | ✅                                                   |
+| 3b    | Products: SKU, barcodes, packaging, prices, costs, versions                   | ✅                                                   |
+| 3c    | Stock ledger, batches, opening stock, location guard                          | ✅                                                   |
+| 3d–3g | Stock views, adjustments, transfers, reports                                  | ✅                                                   |
+| 4     | Suppliers and purchasing                                                      | 🟡 built, migration 0010 not applied; payments later |
+| 5     | POS and sales                                                                 | ⬜                                                   |
+| 6     | Online store and marketing                                                    | ⬜                                                   |
+| 7     | Dashboard, reports, form builder                                              | ⬜                                                   |
+| 8     | Hardening and release                                                         | ⬜                                                   |
 
 ## Steps of phase 2b
 
@@ -31,7 +31,7 @@
 | 7    | Mail and file storage contracts                                           | ✅      | no screen needed |
 | 8    | Screens for members, invitations, roles; branch selector                  | ✅      | ✅               |
 
-Steps of phase 3 are in [PHASE-3.md](PHASE-3.md). Phase 3c must follow its mandatory rules R1 to R5.
+Steps of phase 3 are in [PHASE-3.md](PHASE-3.md). Phase 4 is described in [PHASE-4.md](PHASE-4.md); before calling it done: apply 0010 and the seed to the development database, run the E2E and `api-contract` suites, and decide where supplier payments live. Phase 3c must follow its mandatory rules R1 to R5.
 
 ## How to continue
 

@@ -2,6 +2,18 @@
 
 Newest first. Add an entry after every task: what, why, files, tests, what is left.
 
+## 2026-12-03: Phase 4, suppliers and purchasing
+
+- New module `src/modules/procurement`, details in [PHASE-4.md](PHASE-4.md): suppliers (CRUD, search, pages, deactivate, delete only without orders, purchase history); purchase orders (draft, submit, partially and fully received, cancel; line snapshots; exact minor-unit amounts; levels locked on submit); goods received notes (partial and several per order, ordered or base level, batches and expiry, over-receipt refused, stock added only through `InventoryLedger.apply('purchase-receipt')` in the same transaction, idempotent, version-filtered order update); supplier invoices (draft, post, cancel; quantities checked against received minus invoiced; number unique per supplier while not cancelled; due date from payment terms); purchase returns (from a GRN, same batch, `InventoryLedger.apply('purchase-return')`, refused without stock).
+- Costs left out of every response without `catalog.costs.read`; creating orders and invoices needs it. Product prices and costs are never changed by purchasing.
+- Eight permissions and starting-role grants (see [ROLES.md](ROLES.md)). Two movement kinds `purchase-receipt`, `purchase-return`. Document series PO, GRN, PRT were already there.
+- Migration 0010 (five collections, indexes, grants by role key with `$addToSet`; custom roles untouched). Not applied to Atlas; seed not run.
+- OpenAPI: 120 to 144 operations, none removed.
+- **Tests (focused):** `test/integration/procurement.int-spec.ts` (12: supplier isolation between companies, delete and deactivate, order amounts, edit and submit, purchasable and cost checks, partial then complete receipt with ledger movements and balances, repeated and parallel receipts, batch rules, receiving permission, return quantity and stock with `INSUFFICIENT_STOCK`, invoices with unique number and cancel, cost stripping, migration idempotency) and `test/unit/procurement.spec.ts` (4). Reran `database` (one intended change: five new collections), `phase-2b`, `inventory`, `catalog` integration and all unit suites: all passed.
+- **Found while testing:** service methods that threw before their first `await` escaped the transaction runner's error mapping; they are `async` now. `phase-2b`'s "agrees with the templates" test had been stale since migration 0008 (it did not run 0008); it now runs 0008 and 0010.
+- Checks: typecheck, ESLint and Prettier on changed files, `nest build`, `openapi:export`. All runs on temporary in-memory databases; no Atlas, no seed, no `.env` change, no commit.
+- **Left:** apply 0010 and the seed to development; run E2E and `api-contract`; supplier payments and balances (accounts module); approvals; bulk import.
+
 ## 2026-12-03: Product bulk import (Excel and CSV)
 
 - Upload, preview, confirm, result for product master data, details in [PHASE-3.md](PHASE-3.md) (Product import). Template per company with instructions and reference lists; up to 5 000 rows and 5 MB; every row checked by the catalog's own rules before anything is created; existing SKUs and barcodes, and duplicates within the file, rejected; references matched by name, never created; exact decimal prices; custom fields; costs only with `catalog.costs.read`.

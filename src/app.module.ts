@@ -21,6 +21,7 @@ import { StockGuardModule } from './modules/inventory/stock-guard.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { OrganizationModule } from './modules/organization/organization.module';
 import { PlatformModule } from './modules/platform/platform.module';
+import { ProcurementModule } from './modules/procurement/procurement.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { StorageModule } from './infrastructure/storage/storage.module';
 import { TenancyModule } from './modules/tenancy/tenancy.module';
@@ -55,6 +56,7 @@ import { TenancyModule } from './modules/tenancy/tenancy.module';
     CatalogModule,
     StockGuardModule,
     InventoryModule,
+    ProcurementModule,
     TenancyModule,
     AuthModule,
   ],

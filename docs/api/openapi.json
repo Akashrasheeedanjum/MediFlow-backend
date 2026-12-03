@@ -5316,7 +5316,9 @@
                 "adjustment",
                 "transfer-dispatch",
                 "transfer-receive",
-                "transfer-return"
+                "transfer-return",
+                "purchase-receipt",
+                "purchase-return"
               ]
             }
           },
@@ -6493,7 +6495,9 @@
                 "adjustment",
                 "transfer-dispatch",
                 "transfer-receive",
-                "transfer-return"
+                "transfer-return",
+                "purchase-receipt",
+                "purchase-return"
               ]
             }
           },
@@ -6770,7 +6774,9 @@
                 "adjustment",
                 "transfer-dispatch",
                 "transfer-receive",
-                "transfer-return"
+                "transfer-return",
+                "purchase-receipt",
+                "purchase-return"
               ]
             }
           },
@@ -6874,6 +6880,2146 @@
         },
         "tags": [
           "inventory"
+        ]
+      }
+    },
+    "/api/v1/tenant/suppliers": {
+      "get": {
+        "operationId": "Suppliers_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "name",
+              "type": "string",
+              "enum": [
+                "name",
+                "code",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name, code, contact or phone",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SupplierDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginatedMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      },
+      "post": {
+        "operationId": "Suppliers_create",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSupplierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SupplierDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/suppliers/{id}": {
+      "get": {
+        "operationId": "Suppliers_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SupplierDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      },
+      "put": {
+        "operationId": "Suppliers_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSupplierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SupplierDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      },
+      "delete": {
+        "operationId": "Suppliers_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StatusDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/suppliers/{id}/status": {
+      "post": {
+        "operationId": "Suppliers_status",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierStatusInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SupplierDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/purchase-orders": {
+      "get": {
+        "operationId": "PurchaseOrders_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "createdAt",
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "orderDate"
+              ]
+            }
+          },
+          {
+            "name": "locationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplierId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "submitted",
+                "partially_received",
+                "received",
+                "cancelled"
+              ]
+            }
+          },
+          {
+            "name": "number",
+            "required": false,
+            "in": "query",
+            "description": "Start of the PO number",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Order date from, YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Order date to, inclusive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PurchaseOrderDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginatedMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      },
+      "post": {
+        "operationId": "PurchaseOrders_create",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePurchaseOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PurchaseOrderDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/purchase-orders/{id}": {
+      "get": {
+        "operationId": "PurchaseOrders_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PurchaseOrderDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      },
+      "put": {
+        "operationId": "PurchaseOrders_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePurchaseOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PurchaseOrderDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/purchase-orders/{id}/submit": {
+      "post": {
+        "operationId": "PurchaseOrders_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PurchaseOrderDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/purchase-orders/{id}/cancel": {
+      "post": {
+        "operationId": "PurchaseOrders_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PurchaseOrderDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/goods-receipts": {
+      "get": {
+        "operationId": "GoodsReceipts_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "locationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplierId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "purchaseOrderId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/GrnDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginatedMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      },
+      "post": {
+        "operationId": "GoodsReceipts_post",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrnInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/GrnDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/goods-receipts/{id}": {
+      "get": {
+        "operationId": "GoodsReceipts_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/GrnDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/supplier-invoices": {
+      "get": {
+        "operationId": "SupplierInvoices_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "invoiceDate",
+              "type": "string",
+              "enum": [
+                "invoiceDate",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "locationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplierId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "purchaseOrderId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "posted",
+                "cancelled"
+              ]
+            }
+          },
+          {
+            "name": "number",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SupplierInvoiceDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginatedMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      },
+      "post": {
+        "operationId": "SupplierInvoices_create",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInvoiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SupplierInvoiceDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/supplier-invoices/{id}": {
+      "get": {
+        "operationId": "SupplierInvoices_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SupplierInvoiceDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      },
+      "put": {
+        "operationId": "SupplierInvoices_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInvoiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SupplierInvoiceDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/supplier-invoices/{id}/post": {
+      "post": {
+        "operationId": "SupplierInvoices_post",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SupplierInvoiceDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/supplier-invoices/{id}/cancel": {
+      "post": {
+        "operationId": "SupplierInvoices_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SupplierInvoiceDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/purchase-returns": {
+      "get": {
+        "operationId": "PurchaseReturns_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "locationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplierId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "goodsReceiptId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reason",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "damaged",
+                "expired",
+                "wrong_item",
+                "quality_issue",
+                "excess_quantity",
+                "other"
+              ]
+            }
+          },
+          {
+            "name": "number",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PurchaseReturnDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginatedMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      },
+      "post": {
+        "operationId": "PurchaseReturns_post",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseReturnInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PurchaseReturnDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/v1/tenant/purchase-returns/{id}": {
+      "get": {
+        "operationId": "PurchaseReturns_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "description": "Required for POST, PUT, PATCH and DELETE.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PurchaseReturnDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "procurement"
         ]
       }
     },
@@ -13069,7 +15215,9 @@
               "adjustment",
               "transfer-dispatch",
               "transfer-receive",
-              "transfer-return"
+              "transfer-return",
+              "purchase-receipt",
+              "purchase-return"
             ]
           },
           "locationId": {
@@ -13926,6 +16074,1431 @@
           "page",
           "limit",
           "costsVisible"
+        ]
+      },
+      "SupplierDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "contactPerson": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "taxNumber": {
+            "type": "string"
+          },
+          "paymentTermsDays": {
+            "type": "number"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "contactPerson",
+          "phone",
+          "email",
+          "address",
+          "city",
+          "taxNumber",
+          "paymentTermsDays",
+          "notes",
+          "status",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateSupplierDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "contactPerson": {
+            "type": "string",
+            "default": ""
+          },
+          "phone": {
+            "type": "string",
+            "default": ""
+          },
+          "email": {
+            "type": "string",
+            "default": ""
+          },
+          "address": {
+            "type": "string",
+            "default": ""
+          },
+          "city": {
+            "type": "string",
+            "default": ""
+          },
+          "taxNumber": {
+            "type": "string",
+            "default": ""
+          },
+          "paymentTermsDays": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 365,
+            "default": 0
+          },
+          "notes": {
+            "type": "string",
+            "default": ""
+          },
+          "code": {
+            "type": "string",
+            "example": "SUP-001",
+            "description": "Letters, digits, \"-\" and \"_\", up to 20"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "default": "active"
+          }
+        },
+        "required": [
+          "name",
+          "code"
+        ]
+      },
+      "UpdateSupplierDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "contactPerson": {
+            "type": "string",
+            "default": ""
+          },
+          "phone": {
+            "type": "string",
+            "default": ""
+          },
+          "email": {
+            "type": "string",
+            "default": ""
+          },
+          "address": {
+            "type": "string",
+            "default": ""
+          },
+          "city": {
+            "type": "string",
+            "default": ""
+          },
+          "taxNumber": {
+            "type": "string",
+            "default": ""
+          },
+          "paymentTermsDays": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 365,
+            "default": 0
+          },
+          "notes": {
+            "type": "string",
+            "default": ""
+          },
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "name",
+          "expectedVersion"
+        ]
+      },
+      "SupplierStatusInputDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "SupplierSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "PoLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "tracksBatches": {
+            "type": "boolean"
+          },
+          "packagingId": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "factor": {
+            "type": "number"
+          },
+          "basePackagingId": {
+            "type": "string"
+          },
+          "baseUnitId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "baseQuantity": {
+            "type": "number",
+            "description": "Whole base units; so are received and remaining"
+          },
+          "received": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unitCost": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "taxRate": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "gross": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "discount": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "net": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "tax": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "total": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "sku",
+          "productName",
+          "tracksBatches",
+          "packagingId",
+          "unitId",
+          "factor",
+          "basePackagingId",
+          "baseUnitId",
+          "quantity",
+          "baseQuantity",
+          "received",
+          "remaining"
+        ]
+      },
+      "DocumentTotalsDto": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "number"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "tax": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "subtotal",
+          "discount",
+          "tax",
+          "total"
+        ]
+      },
+      "ProcurementEventDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "byName": {
+            "type": "string",
+            "nullable": true
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "status",
+          "by",
+          "byName",
+          "at"
+        ]
+      },
+      "PurchaseOrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "example": "PO-MAIN-000001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "partially_received",
+              "received",
+              "cancelled"
+            ]
+          },
+          "supplierId": {
+            "type": "string"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/SupplierSnapshotDto"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "orderDate": {
+            "type": "string"
+          },
+          "expectedDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PoLineDto"
+            }
+          },
+          "totals": {
+            "description": "Only with catalog.costs.read; otherwise the key is absent",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentTotalsDto"
+              }
+            ]
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcurementEventDto"
+            }
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "costsVisible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "supplierId",
+          "supplier",
+          "locationId",
+          "orderDate",
+          "expectedDate",
+          "currency",
+          "note",
+          "lines",
+          "history",
+          "cancelReason",
+          "version",
+          "createdBy",
+          "createdAt",
+          "submittedAt",
+          "closedAt",
+          "costsVisible"
+        ]
+      },
+      "PoLineInputDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "packagingId": {
+            "type": "string",
+            "description": "A purchasable, active packaging level"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Whole number of the packaging level"
+          },
+          "unitCost": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Cost of one packaging level, minor units"
+          },
+          "discount": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Line discount, minor units"
+          },
+          "taxRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0,
+            "description": "Basis points"
+          }
+        },
+        "required": [
+          "productId",
+          "packagingId",
+          "quantity",
+          "unitCost"
+        ]
+      },
+      "CreatePurchaseOrderDto": {
+        "type": "object",
+        "properties": {
+          "supplierId": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Receiving branch or warehouse"
+          },
+          "orderDate": {
+            "type": "string",
+            "example": "2026-12-03"
+          },
+          "expectedDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-10"
+          },
+          "currency": {
+            "type": "string",
+            "example": "PKR"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PoLineInputDto"
+            }
+          },
+          "clientRequestId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "supplierId",
+          "locationId",
+          "orderDate",
+          "currency",
+          "lines"
+        ]
+      },
+      "UpdatePurchaseOrderDto": {
+        "type": "object",
+        "properties": {
+          "supplierId": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Receiving branch or warehouse"
+          },
+          "orderDate": {
+            "type": "string",
+            "example": "2026-12-03"
+          },
+          "expectedDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-10"
+          },
+          "currency": {
+            "type": "string",
+            "example": "PKR"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PoLineInputDto"
+            }
+          },
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "supplierId",
+          "locationId",
+          "orderDate",
+          "currency",
+          "lines",
+          "expectedVersion"
+        ]
+      },
+      "CancelDocumentDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "default": ""
+          }
+        }
+      },
+      "GrnLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "purchaseOrderLineId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "packagingId": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "factor": {
+            "type": "number"
+          },
+          "baseUnitId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "baseQuantity": {
+            "type": "number",
+            "description": "Whole base units; so are invoiced and returned"
+          },
+          "batchId": {
+            "type": "string",
+            "nullable": true
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiryDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturingDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "invoiced": {
+            "type": "number"
+          },
+          "returned": {
+            "type": "number"
+          },
+          "returnable": {
+            "type": "number",
+            "description": "Received and not returned"
+          },
+          "invoiceable": {
+            "type": "number",
+            "description": "Received, not returned, not on a posted invoice"
+          },
+          "cost": {
+            "description": "Only with catalog.costs.read; otherwise the key is absent",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BatchCostDto"
+              }
+            ]
+          },
+          "value": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          }
+        },
+        "required": [
+          "id",
+          "purchaseOrderLineId",
+          "productId",
+          "sku",
+          "productName",
+          "packagingId",
+          "unitId",
+          "factor",
+          "baseUnitId",
+          "quantity",
+          "baseQuantity",
+          "batchId",
+          "batchNumber",
+          "expiryDate",
+          "manufacturingDate",
+          "invoiced",
+          "returned",
+          "returnable",
+          "invoiceable"
+        ]
+      },
+      "GrnDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "example": "GRN-MAIN-000001"
+          },
+          "purchaseOrderId": {
+            "type": "string"
+          },
+          "purchaseOrderNumber": {
+            "type": "string"
+          },
+          "supplierId": {
+            "type": "string"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/SupplierSnapshotDto"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "receivedDate": {
+            "type": "string"
+          },
+          "supplierReference": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrnLineDto"
+            }
+          },
+          "totalValue": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "postedBy": {
+            "type": "string"
+          },
+          "postedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "costsVisible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "purchaseOrderId",
+          "purchaseOrderNumber",
+          "supplierId",
+          "supplier",
+          "locationId",
+          "receivedDate",
+          "supplierReference",
+          "note",
+          "currency",
+          "lines",
+          "postedBy",
+          "postedByName",
+          "postedAt",
+          "costsVisible"
+        ]
+      },
+      "GrnLineInputDto": {
+        "type": "object",
+        "properties": {
+          "purchaseOrderLineId": {
+            "type": "string"
+          },
+          "packagingId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The ordered level (default) or the product base level"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Whole number of that level"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
+          },
+          "expiryDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2028-06-30"
+          },
+          "manufacturingDate": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "purchaseOrderLineId",
+          "quantity"
+        ]
+      },
+      "GrnInputDto": {
+        "type": "object",
+        "properties": {
+          "purchaseOrderId": {
+            "type": "string"
+          },
+          "receivedDate": {
+            "type": "string",
+            "example": "2026-12-03"
+          },
+          "supplierReference": {
+            "type": "string",
+            "maxLength": 60,
+            "default": "",
+            "description": "Delivery note or invoice"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "default": ""
+          },
+          "clientRequestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrnLineInputDto"
+            }
+          }
+        },
+        "required": [
+          "purchaseOrderId",
+          "receivedDate",
+          "lines"
+        ]
+      },
+      "InvoiceLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "goodsReceiptId": {
+            "type": "string"
+          },
+          "goodsReceiptNumber": {
+            "type": "string"
+          },
+          "goodsReceiptLineId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "baseUnitId": {
+            "type": "string"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "tax": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "expectedAmount": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          }
+        },
+        "required": [
+          "id",
+          "goodsReceiptId",
+          "goodsReceiptNumber",
+          "goodsReceiptLineId",
+          "productId",
+          "sku",
+          "productName",
+          "baseUnitId",
+          "batchNumber",
+          "quantity"
+        ]
+      },
+      "SupplierInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "posted",
+              "cancelled"
+            ]
+          },
+          "paymentStatus": {
+            "type": "string",
+            "enum": [
+              "unpaid",
+              "partially_paid",
+              "paid"
+            ]
+          },
+          "supplierId": {
+            "type": "string"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/SupplierSnapshotDto"
+          },
+          "purchaseOrderId": {
+            "type": "string"
+          },
+          "purchaseOrderNumber": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "goodsReceiptIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "invoiceDate": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineDto"
+            }
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "discount": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "tax": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "total": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "paidAmount": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "remainingAmount": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcurementEventDto"
+            }
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "costsVisible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "invoiceNumber",
+          "status",
+          "paymentStatus",
+          "supplierId",
+          "supplier",
+          "purchaseOrderId",
+          "purchaseOrderNumber",
+          "locationId",
+          "goodsReceiptIds",
+          "invoiceDate",
+          "dueDate",
+          "currency",
+          "note",
+          "lines",
+          "history",
+          "cancelReason",
+          "version",
+          "createdAt",
+          "postedAt",
+          "costsVisible"
+        ]
+      },
+      "InvoiceLineInputDto": {
+        "type": "object",
+        "properties": {
+          "goodsReceiptId": {
+            "type": "string"
+          },
+          "goodsReceiptLineId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Whole base units"
+          },
+          "amount": {
+            "type": "number",
+            "nullable": true,
+            "description": "Without tax, minor units. Missing: the received value at order cost"
+          },
+          "tax": {
+            "type": "number",
+            "nullable": true,
+            "description": "Minor units"
+          }
+        },
+        "required": [
+          "goodsReceiptId",
+          "goodsReceiptLineId",
+          "quantity"
+        ]
+      },
+      "CreateInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "invoiceNumber": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "The supplier’s invoice number"
+          },
+          "invoiceDate": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "Missing: invoice date plus the supplier’s payment terms"
+          },
+          "discount": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Document discount, minor units"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineInputDto"
+            }
+          },
+          "purchaseOrderId": {
+            "type": "string"
+          },
+          "clientRequestId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "invoiceNumber",
+          "invoiceDate",
+          "lines",
+          "purchaseOrderId"
+        ]
+      },
+      "UpdateInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "invoiceNumber": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "The supplier’s invoice number"
+          },
+          "invoiceDate": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "Missing: invoice date plus the supplier’s payment terms"
+          },
+          "discount": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Document discount, minor units"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineInputDto"
+            }
+          },
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "invoiceNumber",
+          "invoiceDate",
+          "lines",
+          "expectedVersion"
+        ]
+      },
+      "ReturnLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "goodsReceiptLineId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "baseUnitId": {
+            "type": "string"
+          },
+          "batchId": {
+            "type": "string",
+            "nullable": true
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiryDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Whole base units"
+          },
+          "cost": {
+            "description": "Only with catalog.costs.read; otherwise the key is absent",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BatchCostDto"
+              }
+            ]
+          },
+          "value": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          }
+        },
+        "required": [
+          "id",
+          "goodsReceiptLineId",
+          "productId",
+          "sku",
+          "productName",
+          "baseUnitId",
+          "batchId",
+          "batchNumber",
+          "expiryDate",
+          "quantity"
+        ]
+      },
+      "PurchaseReturnDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "example": "PRT-MAIN-000001"
+          },
+          "supplierId": {
+            "type": "string"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/SupplierSnapshotDto"
+          },
+          "goodsReceiptId": {
+            "type": "string"
+          },
+          "goodsReceiptNumber": {
+            "type": "string"
+          },
+          "purchaseOrderId": {
+            "type": "string"
+          },
+          "purchaseOrderNumber": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "returnDate": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "damaged",
+              "expired",
+              "wrong_item",
+              "quality_issue",
+              "excess_quantity",
+              "other"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnLineDto"
+            }
+          },
+          "totalValue": {
+            "type": "number",
+            "description": "Only with catalog.costs.read; otherwise the key is absent"
+          },
+          "postedBy": {
+            "type": "string"
+          },
+          "postedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "costsVisible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "supplierId",
+          "supplier",
+          "goodsReceiptId",
+          "goodsReceiptNumber",
+          "purchaseOrderId",
+          "purchaseOrderNumber",
+          "locationId",
+          "returnDate",
+          "reason",
+          "note",
+          "currency",
+          "lines",
+          "postedBy",
+          "postedByName",
+          "postedAt",
+          "costsVisible"
+        ]
+      },
+      "ReturnLineInputDto": {
+        "type": "object",
+        "properties": {
+          "goodsReceiptLineId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Whole base units"
+          }
+        },
+        "required": [
+          "goodsReceiptLineId",
+          "quantity"
+        ]
+      },
+      "PurchaseReturnInputDto": {
+        "type": "object",
+        "properties": {
+          "goodsReceiptId": {
+            "type": "string"
+          },
+          "returnDate": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "damaged",
+              "expired",
+              "wrong_item",
+              "quality_issue",
+              "excess_quantity",
+              "other"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "default": "",
+            "description": "Required for \"other\""
+          },
+          "clientRequestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnLineInputDto"
+            }
+          }
+        },
+        "required": [
+          "goodsReceiptId",
+          "returnDate",
+          "reason",
+          "lines"
         ]
       },
       "TenantDto": {

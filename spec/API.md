@@ -151,6 +151,29 @@ Phases 3d to 3g (details in [PHASE-3.md](PHASE-3.md)):
 - Purchase prices need `catalog.costs.read`; without it they make the row invalid and the template leaves them out.
 - New error codes: `IMPORT_FILE_REQUIRED`, `IMPORT_FILE_TYPE`, `IMPORT_FILE_INVALID`, `IMPORT_TOO_LARGE` (or `413` from the upload limit), `IMPORT_EMPTY`, `IMPORT_TOO_MANY_ROWS`, `IMPORT_COLUMNS_MISSING`, `IMPORT_COLUMNS_DUPLICATE`, `IMPORT_NOTHING_TO_IMPORT`. Row problems are listed per row, not as errors.
 
+## Procurement (phase 4)
+
+Details in [PHASE-4.md](PHASE-4.md).
+
+| Operation                                                                                                                     | Access                                               |
+| ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `GET /tenant/suppliers` (`q`, `status`, `city`, page, sort), `GET /tenant/suppliers/{id}`                                     | `suppliers.read` (branch)                            |
+| `POST /tenant/suppliers`, `PUT /tenant/suppliers/{id}`, `POST /tenant/suppliers/{id}/status`, `DELETE /tenant/suppliers/{id}` | `suppliers.manage` company-wide                      |
+| `GET /tenant/purchase-orders` (`locationId`, `supplierId`, `status`, `number`, `from`, `to`), `GET …/{id}`                    | `procurement.read`, permitted locations only         |
+| `POST /tenant/purchase-orders`, `PUT …/{id}`, `POST …/{id}/submit`, `POST …/{id}/cancel`                                      | `purchase-orders.manage` at the location (+ costs)   |
+| `GET /tenant/goods-receipts` (`purchaseOrderId`, …), `GET …/{id}`                                                             | `procurement.read`, permitted locations only         |
+| `POST /tenant/goods-receipts`                                                                                                 | `goods-receiving.manage` at the order's location     |
+| `GET /tenant/supplier-invoices` (`status`, `purchaseOrderId`, …), `GET …/{id}`                                                | `supplier-invoices.read`, permitted locations only   |
+| `POST /tenant/supplier-invoices`, `PUT …/{id}`, `POST …/{id}/post`, `POST …/{id}/cancel`                                      | `supplier-invoices.manage` at the location (+ costs) |
+| `GET /tenant/purchase-returns` (`reason`, `goodsReceiptId`, …), `GET …/{id}`                                                  | `procurement.read`, permitted locations only         |
+| `POST /tenant/purchase-returns`                                                                                               | `purchase-returns.manage` at the receipt's location  |
+
+- Cost fields (unit costs, amounts, totals, values, batch costs) only with `catalog.costs.read`; every document has `costsVisible`.
+- `clientRequestId` on orders, receipts, invoices and returns returns the first document when repeated. Updates take `expectedVersion` (`409 VERSION_CONFLICT`).
+- Stock movements get two kinds: `purchase-receipt` and `purchase-return`, with documents `goods-receipt` and `purchase-return`.
+- New error codes: `SUPPLIER_CODE_TAKEN`, `SUPPLIER_IN_USE`, `SUPPLIER_INACTIVE`, `PURCHASE_ORDER_INVALID`, `PURCHASE_ORDER_NOT_DRAFT`, `PURCHASE_ORDER_CANCELLED`, `PURCHASE_ORDER_CLOSED`, `PURCHASE_ORDER_FORBIDDEN`, `PURCHASE_ORDER_NOT_RECEIVABLE`, `GOODS_RECEIVING_FORBIDDEN`, `RECEIVED_DATE_IN_FUTURE`, `INVOICE_INVALID`, `INVOICE_NUMBER_TAKEN`, `INVOICE_NOT_DRAFT`, `INVOICE_CANCELLED`, `INVOICE_FORBIDDEN`, `RETURN_INVALID`, `PURCHASE_RETURN_FORBIDDEN`, `COSTS_FORBIDDEN`; `RECEIPT_INVALID` is reused. Line problems come as `[{ line, code }]` (line −1 for the document).
+- OpenAPI: 120 to 144 operations, none removed.
+
 ## Platform
 
 | Operation                                                                                                     | Access                     |

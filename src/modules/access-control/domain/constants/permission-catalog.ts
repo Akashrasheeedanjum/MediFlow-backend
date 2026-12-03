@@ -32,6 +32,14 @@ export const PERMISSION = {
   inventoryAdjust: 'inventory.adjust',
   transfersManage: 'transfers.manage',
   transfersReceive: 'transfers.receive',
+  suppliersRead: 'suppliers.read',
+  suppliersManage: 'suppliers.manage',
+  procurementRead: 'procurement.read',
+  purchaseOrdersManage: 'purchase-orders.manage',
+  goodsReceivingManage: 'goods-receiving.manage',
+  supplierInvoicesRead: 'supplier-invoices.read',
+  supplierInvoicesManage: 'supplier-invoices.manage',
+  purchaseReturnsManage: 'purchase-returns.manage',
   platformTenantsRead: 'platform.tenants.read',
   platformTenantsManage: 'platform.tenants.manage',
   platformAuditRead: 'platform.audit.read',
@@ -78,6 +86,20 @@ export const PERMISSION_CATALOG: readonly PermissionDefinition[] = [
   ),
   tenant(PERMISSION.transfersManage, 'Create, dispatch and cancel stock transfers from a location'),
   tenant(PERMISSION.transfersReceive, 'Receive stock transfers at a location'),
+  tenant(PERMISSION.suppliersRead, 'View suppliers'),
+  tenant(PERMISSION.suppliersManage, 'Create, edit, deactivate and delete suppliers'),
+  tenant(
+    PERMISSION.procurementRead,
+    'View purchase orders, goods received notes and purchase returns at a location',
+  ),
+  tenant(
+    PERMISSION.purchaseOrdersManage,
+    'Create, edit, submit and cancel purchase orders for a location',
+  ),
+  tenant(PERMISSION.goodsReceivingManage, 'Receive goods against purchase orders at a location'),
+  tenant(PERMISSION.supplierInvoicesRead, 'View supplier invoices'),
+  tenant(PERMISSION.supplierInvoicesManage, 'Record, edit, post and cancel supplier invoices'),
+  tenant(PERMISSION.purchaseReturnsManage, 'Return received goods to suppliers from a location'),
   platform(PERMISSION.platformTenantsRead, 'View tenants'),
   platform(PERMISSION.platformTenantsManage, 'Create, approve, suspend and reactivate tenants'),
   platform(PERMISSION.platformAuditRead, 'View the platform audit log'),
@@ -106,6 +128,9 @@ const STOCK_READ = PERMISSION.inventoryRead;
 const STOCK_ADJUST = PERMISSION.inventoryAdjust;
 const TRANSFER = PERMISSION.transfersManage;
 const RECEIVE = PERMISSION.transfersReceive;
+const SUPPLIERS_READ = PERMISSION.suppliersRead;
+const PROCUREMENT_READ = PERMISSION.procurementRead;
+const GOODS_RECEIVING = PERMISSION.goodsReceivingManage;
 
 /**
  * Starting roles copied into each new tenant. After that, the tenant's copy is authoritative.
@@ -130,6 +155,9 @@ export const TENANT_ROLE_TEMPLATES: readonly {
       STOCK_ADJUST,
       TRANSFER,
       RECEIVE,
+      SUPPLIERS_READ,
+      PROCUREMENT_READ,
+      GOODS_RECEIVING,
     ],
   },
   // Catalog changes need the permission company-wide; at one branch it only reads.
@@ -142,14 +170,50 @@ export const TENANT_ROLE_TEMPLATES: readonly {
   {
     key: 'inventory-manager',
     name: 'Inventory Manager',
-    permissions: [...BASIC, ...CATALOG_EDITOR, COSTS, STOCK_READ, STOCK_ADJUST, TRANSFER, RECEIVE],
+    permissions: [
+      ...BASIC,
+      ...CATALOG_EDITOR,
+      COSTS,
+      STOCK_READ,
+      STOCK_ADJUST,
+      TRANSFER,
+      RECEIVE,
+      SUPPLIERS_READ,
+      PROCUREMENT_READ,
+      GOODS_RECEIVING,
+      PERMISSION.purchaseReturnsManage,
+    ],
   },
   {
     key: 'procurement-manager',
     name: 'Procurement Manager',
-    permissions: [...BASIC, COSTS, STOCK_READ],
+    permissions: [
+      ...BASIC,
+      COSTS,
+      STOCK_READ,
+      SUPPLIERS_READ,
+      PERMISSION.suppliersManage,
+      PROCUREMENT_READ,
+      PERMISSION.purchaseOrdersManage,
+      GOODS_RECEIVING,
+      PERMISSION.supplierInvoicesRead,
+      PERMISSION.supplierInvoicesManage,
+      PERMISSION.purchaseReturnsManage,
+    ],
   },
-  { key: 'accountant', name: 'Accountant', permissions: [...BASIC, COSTS, STOCK_READ] },
+  {
+    key: 'accountant',
+    name: 'Accountant',
+    permissions: [
+      ...BASIC,
+      COSTS,
+      STOCK_READ,
+      SUPPLIERS_READ,
+      PROCUREMENT_READ,
+      PERMISSION.supplierInvoicesRead,
+      PERMISSION.supplierInvoicesManage,
+    ],
+  },
   { key: 'marketing-manager', name: 'Marketing Manager', permissions: BASIC },
   { key: 'website-manager', name: 'Website Manager', permissions: BASIC },
 ];

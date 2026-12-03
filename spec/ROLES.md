@@ -63,6 +63,21 @@ Inventory (phases 3d to 3g, migration 0008):
 
 Transfers need `transfers.manage` at the source and `transfers.receive` at the destination. Stock values in views, reports and exports need `catalog.costs.read`. Custom roles get none of these automatically.
 
+Procurement (phase 4, migration 0010):
+
+| Permission                                      | Owner | Admin | Branch Mgr | Pharmacist | Cashier | Inventory Mgr | Procurement | Accountant | Marketing | Website |
+| ----------------------------------------------- | ----- | ----- | ---------- | ---------- | ------- | ------------- | ----------- | ---------- | --------- | ------- |
+| `suppliers.read` View suppliers                 | ✅    | ✅    | ✅         |            |         | ✅            | ✅          | ✅         |           |         |
+| `suppliers.manage` Change them, company-wide    | ✅    | ✅    |            |            |         |               | ✅          |            |           |         |
+| `procurement.read` Orders, receipts, returns    | ✅    | ✅    | ✅         |            |         | ✅            | ✅          | ✅         |           |         |
+| `purchase-orders.manage` Create, submit, cancel | ✅    | ✅    |            |            |         |               | ✅          |            |           |         |
+| `goods-receiving.manage` Receive goods          | ✅    | ✅    | ✅         |            |         | ✅            | ✅          |            |           |         |
+| `supplier-invoices.read` View invoices          | ✅    | ✅    |            |            |         |               | ✅          | ✅         |           |         |
+| `supplier-invoices.manage` Record, post, cancel | ✅    | ✅    |            |            |         |               | ✅          | ✅         |           |         |
+| `purchase-returns.manage` Return goods          | ✅    | ✅    |            |            |         | ✅            | ✅          |            |           |         |
+
+All except `suppliers.manage` work per location. Costs on purchase documents need `catalog.costs.read`. Platform roles and custom roles get none of these.
+
 Other roles: Pharmacist, Cashier, Inventory Manager, Procurement Manager, Accountant, Marketing Manager, Website Manager. They get their own permissions together with their modules. Migration 0005 gave the starting roles of existing companies the catalog permissions above; custom roles were not changed.
 
 These are starting roles. A company's own copy is data: every role except Owner can be changed, and custom roles can be added. Companies that existed before phase 2b keep their old roles in addition.
