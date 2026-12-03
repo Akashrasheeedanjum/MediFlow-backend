@@ -14,7 +14,7 @@
 | Branches and warehouses             | One location architecture with types                                                                                                 |
 | Roles per branch                    | Yes                                                                                                                                  |
 | Employees                           | Records can exist without a login. No payroll                                                                                        |
-| Email and file storage              | Interfaces only. No provider yet                                                                                                     |
+| Email and file storage              | Email: Resend behind a provider adapter ([EMAIL.md](EMAIL.md)). File storage: interface only                                         |
 | Password reset and invitation pages | Part of phase 2b                                                                                                                     |
 
 The term "Pharmacy Admin" means the first person of a company, who gets the role Company Owner.
@@ -163,7 +163,7 @@ Change them here if the product owner decides otherwise. Details in [PHASE-3.md]
 | Expensive routes    | Third throttler bucket `expensive`, opt-in with `@ExpensiveRateLimited()`, like `@AuthRateLimited()`                                 |
 | Caching             | `Cache-Control: no-store` on every API response; file routes may override                                                            |
 | Fatal errors        | Logged as one pino-style JSON line (level 60) with `serializeError`, then exit 1; the host restarts the process                      |
-| Email in production | Not invented: no provider chosen. Recorded as blocker B1 in PRODUCTION-CHECKLIST                                                     |
+| Email in production | Resend, chosen by `EMAIL_PROVIDER` and required in production; replaceable through `EmailProvider` adapters without touching auth    |
 | Instances           | One backend instance until rate limits use a shared store                                                                            |
 
 ## Open

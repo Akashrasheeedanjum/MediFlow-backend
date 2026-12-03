@@ -1,50 +1,25 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { Global, Logger, Module } from '@nestjs/common';
-import { appConfig, type AppConfig } from '../../../config/namespaces/app.config';
+import { Global, Module } from '@nestjs/common';
+import { emailConfig, type EmailConfig } from '../../../config/namespaces/email.config';
 import { securityConfig, type SecurityConfig } from '../../../config/namespaces/security.config';
-import { Mailer, type MailMessage } from '../../../core/contracts/mailer';
-import { linkFor } from './mail-link';
-
-const logger = new Logger('Mailer');
-
-/** Development only: writes each message to .mail/ so that links can be followed by hand. */
-class FileMailer extends Mailer {
-  constructor(private readonly appUrl: string) {
-    super();
-  }
-
-  async send(message: MailMessage): Promise<void> {
-    const folder = join(process.cwd(), '.mail');
-    await mkdir(folder, { recursive: true });
-    const file = join(folder, `${Date.now()}-${message.template}-${randomUUID()}.json`);
-    await writeFile(
-      file,
-      JSON.stringify({ ...message, link: linkFor(this.appUrl, message) }, null, 2),
-    );
-    logger.log(`Development email written to ${file}`);
-  }
-}
-
-/** Stands in until an email provider is chosen. Nothing is delivered. */
-class UnconfiguredMailer extends Mailer {
-  send(message: MailMessage): Promise<void> {
-    logger.error(`No email provider is configured; "${message.template}" was not sent`);
-    return Promise.resolve();
-  }
-}
+import { Mailer } from '../../../core/contracts/mailer';
+import { EmailProvider } from './email-provider';
+import { createEmailProvider } from './email-provider.factory';
+import { EmailService } from './email.service';
 
 @Global()
 @Module({
   providers: [
     {
+      provide: EmailProvider,
+      inject: [emailConfig.KEY],
+      useFactory: (config: EmailConfig) => createEmailProvider(config),
+    },
+    {
       provide: Mailer,
-      inject: [appConfig.KEY, securityConfig.KEY],
-      useFactory: (config: AppConfig, security: SecurityConfig): Mailer =>
-        config.environment === 'development'
-          ? new FileMailer(security.corsOrigins[0] ?? '')
-          : new UnconfiguredMailer(),
+      inject: [EmailProvider, securityConfig.KEY],
+      // Links lead to the web app: the first CORS origin.
+      useFactory: (provider: EmailProvider, security: SecurityConfig): Mailer =>
+        new EmailService(provider, security.corsOrigins[0] ?? ''),
     },
   ],
   exports: [Mailer],

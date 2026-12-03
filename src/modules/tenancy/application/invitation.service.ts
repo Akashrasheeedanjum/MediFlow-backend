@@ -52,12 +52,13 @@ export class InvitationService {
     }
 
     const token = createOneTimeToken();
+    const expiresAt = new Date(Date.now() + INVITATION_TTL_MS);
     const invitation = await this.transactions.run(async () => {
       const created = await this.invitations.replacePending(scope, {
         email,
         assignments: toAssignments(grants),
         tokenHash: hashToken(token),
-        expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+        expiresAt,
         invitedBy: actor.userId,
       });
       await this.audit.recordTenant(
@@ -67,7 +68,7 @@ export class InvitationService {
       return created;
     });
     try {
-      await this.mailer.send({ to: email, template: 'tenant-invitation', token });
+      await this.mailer.send({ to: email, template: 'tenant-invitation', token, expiresAt });
     } catch {
       this.logger.error('Sending "tenant-invitation" failed');
     }

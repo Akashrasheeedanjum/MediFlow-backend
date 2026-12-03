@@ -171,8 +171,10 @@ export class TenantProvisioningService {
   }
 
   private async deliver(email: string, token: string): Promise<void> {
+    // For the reader only; the stored expiry was set moments earlier from the same TTL.
+    const expiresAt = new Date(Date.now() + ADMIN_INVITATION_TTL_MS);
     try {
-      await this.mailer.send({ to: email, template: 'tenant-invitation', token });
+      await this.mailer.send({ to: email, template: 'tenant-invitation', token, expiresAt });
     } catch {
       this.logger.error('Sending "tenant-invitation" failed');
     }

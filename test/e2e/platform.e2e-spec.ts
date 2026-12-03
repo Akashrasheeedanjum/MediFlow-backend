@@ -89,6 +89,8 @@ describe('platform boundary', () => {
       const client = api.client();
       await client.fetchCsrf();
       const token = api.outbox.tokenFor(adminEmail, 'tenant-invitation');
+      const sent = api.outbox.messages.find((m) => m.token === token)!;
+      expect(sent.expiresAt!.getTime() - Date.now()).toBeGreaterThan(6 * 86_400_000);
       const good = await client.post('/auth/invitations/preview', { token });
       expect(good.body.data).toEqual({
         companyName: 'Pharmacy',

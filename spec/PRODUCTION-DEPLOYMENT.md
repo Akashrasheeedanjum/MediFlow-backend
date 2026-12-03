@@ -32,21 +32,25 @@ Browser ──HTTPS──▶ app.<your-domain>   Next.js frontend (static pages 
 
 Validated at start-up (`src/config/validation/env.schema.ts`). A missing or invalid value stops the process with `Invalid environment configuration: NAME (rule), …` and exit code 1. Values are never printed. In production no `.env` file is read: only the real environment.
 
-| Name                     | Required in production | Rule / note                                                                                             |
-| ------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`               | yes                    | `production`. Turns on secure `__Host-`/`__Secure-` cookies, hides Swagger, disables the file mailer.   |
-| `PORT`                   | no (4000)              | The port the host routes to.                                                                            |
-| `API_PREFIX`             | no (`api`)             | **Keep the default.** The frontend calls `/api/v1/...`.                                                 |
-| `API_VERSION`            | no (`v1`)              | **Keep the default**, same reason.                                                                      |
-| `MONGODB_URI`            | yes                    | Must include a database name. A name ending in `_dev`, `_development`, `_test` (or `test`) is refused.  |
-| `JWT_ACCESS_SECRET`      | yes                    | 32+ random characters. Also derives the CSRF key.                                                       |
-| `JWT_REFRESH_SECRET`     | yes                    | 32+ random characters, different from the access secret.                                                |
-| `JWT_ACCESS_EXPIRES_IN`  | no (`15m`)             | A number followed by `s`, `m`, `h` or `d`.                                                              |
-| `JWT_REFRESH_EXPIRES_IN` | no (`7d`)              | Session lifetime.                                                                                       |
-| `CORS_ORIGINS`           | yes                    | Comma-separated exact `https://` origins of the web app, no trailing slash, no wildcard.                |
-| `TRUST_PROXY_HOPS`       | **yes**                | Number of proxies in front of the app (load balancer, platform router, CDN). Write `0` if none. See §6. |
-| `LOG_LEVEL`              | no (`info`)            | Keep `info` or `warn` in production.                                                                    |
-| `AUTH_RATE_LIMIT`        | no (10)                | Auth requests per minute per IP and route. Exports and imports allow max(20, this) per minute.          |
+| Name                     | Required in production | Rule / note                                                                                                                    |
+| ------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`               | yes                    | `production`. Turns on secure `__Host-`/`__Secure-` cookies, hides Swagger, disables the file mailer.                          |
+| `PORT`                   | no (4000)              | The port the host routes to.                                                                                                   |
+| `API_PREFIX`             | no (`api`)             | **Keep the default.** The frontend calls `/api/v1/...`.                                                                        |
+| `API_VERSION`            | no (`v1`)              | **Keep the default**, same reason.                                                                                             |
+| `MONGODB_URI`            | yes                    | Must include a database name. A name ending in `_dev`, `_development`, `_test` (or `test`) is refused.                         |
+| `JWT_ACCESS_SECRET`      | yes                    | 32+ random characters. Also derives the CSRF key.                                                                              |
+| `JWT_REFRESH_SECRET`     | yes                    | 32+ random characters, different from the access secret.                                                                       |
+| `JWT_ACCESS_EXPIRES_IN`  | no (`15m`)             | A number followed by `s`, `m`, `h` or `d`.                                                                                     |
+| `JWT_REFRESH_EXPIRES_IN` | no (`7d`)              | Session lifetime.                                                                                                              |
+| `CORS_ORIGINS`           | yes                    | Comma-separated exact `https://` origins, no trailing slash, no wildcard. The first is the web app: email links start with it. |
+| `TRUST_PROXY_HOPS`       | **yes**                | Number of proxies in front of the app (load balancer, platform router, CDN). Write `0` if none. See §6.                        |
+| `LOG_LEVEL`              | no (`info`)            | Keep `info` or `warn` in production.                                                                                           |
+| `AUTH_RATE_LIMIT`        | no (10)                | Auth requests per minute per IP and route. Exports and imports allow max(20, this) per minute.                                 |
+| `EMAIL_PROVIDER`         | **yes**                | `resend`. `file` and `disabled` are refused in production. See [EMAIL.md](EMAIL.md).                                           |
+| `RESEND_API_KEY`         | with `resend`          | Secret, `re_…`. Backend only.                                                                                                  |
+| `EMAIL_FROM`             | with `resend`          | `MediFlow <no-reply@mail.<your-domain>>`, on a domain verified in Resend.                                                      |
+| `EMAIL_REPLY_TO`         | no                     | Address for replies.                                                                                                           |
 
 Generate each secret with `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`. Rotating a JWT secret signs everyone out (no key overlap).
 
@@ -116,7 +120,7 @@ Never deploy a `.next/` folder built by the Playwright tests: it points at `http
 5. Build and deploy the frontend with the production `NEXT_PUBLIC_API_URL`.
 6. Run the post-deployment checks in [PRODUCTION-CHECKLIST.md](PRODUCTION-CHECKLIST.md) §E.
 
-First release only, after step 3: create the Platform Super Admin with `node dist/cli create-admin <email> "<name>"`. **This sends a password link by email, so an email provider must exist first** (see checklist blocker B1).
+First release only, after step 3: create the Platform Super Admin with `node dist/cli create-admin <email> "<name>"`. **This sends a password link by email, so email must be configured first** ([EMAIL.md](EMAIL.md), checklist B1).
 
 ## 9. Health checks
 
@@ -152,7 +156,7 @@ There are no down-migrations. Keep the last two backend and frontend builds avai
 
 ## 13. Known operational limits
 
-- **No email provider.** Outside development, nothing is sent: verification, password reset, invitations and `create-admin` links do not arrive (checklist B1).
+- **Email needs manual setup.** Without a verified Resend domain and key, verification, password reset, invitations and `create-admin` links do not arrive (checklist B1, [EMAIL.md](EMAIL.md)). Only acceptance by Resend is logged; delivery is visible in the Resend dashboard.
 - No file storage provider: features that need one answer `STORAGE_NOT_CONFIGURED` (none of phases 1–5 depends on it).
 - Rate limits are per instance and in memory.
 - Product imports run inside the API process, without a job queue.

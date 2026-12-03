@@ -246,6 +246,17 @@ describe('authentication', () => {
       expect((await client.post('/auth/password/reset', body)).status).toBe(400);
     });
 
+    it('tells the reader when the verification and reset links expire', async () => {
+      const email = 'expiry@example.test';
+      const client = await api.user(email, false);
+      await client.post('/auth/password/forgot', { email });
+      const expiry = (template: 'verify-email' | 'reset-password') =>
+        api.outbox.messages.find((m) => m.to === email && m.template === template)!.expiresAt!;
+      const minutesLeft = (date: Date) => Math.round((date.getTime() - Date.now()) / 60_000);
+      expect(minutesLeft(expiry('verify-email'))).toBe(24 * 60);
+      expect(minutesLeft(expiry('reset-password'))).toBe(30);
+    });
+
     it('answers the same for unknown emails and sends nothing', async () => {
       const client = api.client();
       await client.fetchCsrf();

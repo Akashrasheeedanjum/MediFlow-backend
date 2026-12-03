@@ -14,7 +14,7 @@ MediFlow-backend/
 │   ├── common/               decorators, filter, envelope, pipes, shared DTOs
 │   ├── config/               environment variables and their validation
 │   ├── core/                 contracts, tenant scope, logging, one-time tokens
-│   ├── infrastructure/       database, migrations, base repository, mail
+│   ├── infrastructure/       database, migrations, base repository, mail (EmailService, providers, templates)
 │   └── modules/
 │       ├── identity/         users, independent of any company
 │       ├── auth/             login, sessions, tokens, CSRF, guards

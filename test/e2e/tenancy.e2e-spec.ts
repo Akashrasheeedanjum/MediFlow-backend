@@ -309,6 +309,7 @@ describe('tenancy and authorization', () => {
       const assignments = companyWide(await roleId(ownerA, 'viewer'));
       await ownerA.post('/tenant/invitations', { email, assignments });
       const token = api.outbox.tokenFor(email, 'tenant-invitation');
+      expect(api.outbox.messages.at(-1)).toMatchObject({ to: email, expiresAt: expect.any(Date) });
       expect((await member.post('/tenants/invitations/accept', { token })).status).toBe(200);
       expect((await member.selectTenant(tenantA)).status).toBe(200);
       expect((await member.get('/tenant/members')).status).toBe(403);

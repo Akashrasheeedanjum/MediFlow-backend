@@ -21,6 +21,20 @@ const origins = Joi.string()
   })
   .when('NODE_ENV', { is: 'production', then: Joi.string().pattern(/^(?!.*http:\/\/)/) });
 
+/** Adapters in src/infrastructure/messaging/mail. file and disabled are refused in production. */
+export const EMAIL_PROVIDERS = ['resend', 'file', 'disabled'] as const;
+export type EmailProviderName = (typeof EMAIL_PROVIDERS)[number];
+
+const address = Joi.string().email({ tlds: { allow: false } });
+/** `no-reply@mail.example.com` or `MediFlow <no-reply@mail.example.com>`. */
+const sender = Joi.string()
+  .empty('')
+  .custom((value: string, helpers) => {
+    const match = /^(?:[^<>]*<([^<>\s]+)>|([^<>\s]+))$/.exec(value.trim());
+    const email = match?.[1] ?? match?.[2];
+    return email && !address.validate(email).error ? value : helpers.error('any.invalid');
+  });
+
 export const envSchema = Joi.object({
   NODE_ENV: Joi.string().valid('development', 'test', 'production').required(),
   PORT: Joi.number().port().default(4000),
@@ -58,6 +72,30 @@ export const envSchema = Joi.object({
       otherwise: Joi.optional().default(0),
     }),
   AUTH_RATE_LIMIT: Joi.number().integer().min(1).default(10),
+  // Production must name a real provider. Elsewhere development writes files and test sends nothing.
+  // Empty values, as in a copied .env.example, count as unset.
+  EMAIL_PROVIDER: Joi.string()
+    .empty('')
+    .valid(...EMAIL_PROVIDERS)
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required().invalid('file', 'disabled'),
+      otherwise: Joi.when('NODE_ENV', {
+        is: 'development',
+        then: Joi.optional().default('file'),
+        otherwise: Joi.optional().default('disabled'),
+      }),
+    }),
+  RESEND_API_KEY: Joi.string()
+    .empty('')
+    .pattern(/^re_\S{8,}$/)
+    .when('EMAIL_PROVIDER', { is: 'resend', then: Joi.required(), otherwise: Joi.optional() }),
+  EMAIL_FROM: sender.when('EMAIL_PROVIDER', {
+    is: 'resend',
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+  EMAIL_REPLY_TO: address.empty(''),
 });
 
 export interface Env {
@@ -74,6 +112,10 @@ export interface Env {
   LOG_LEVEL: string;
   TRUST_PROXY_HOPS: number;
   AUTH_RATE_LIMIT: number;
+  EMAIL_PROVIDER: EmailProviderName;
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  EMAIL_REPLY_TO?: string;
 }
 
 /** Throws with variable names only: rejected values may be secrets and must not be printed. */

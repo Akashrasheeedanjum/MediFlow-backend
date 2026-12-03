@@ -18,6 +18,7 @@ Start here. Each topic has one file, and each fact is written in one place.
 | [DATABASE.md](DATABASE.md)                           | Which collections and rules exist?                                        |
 | [API.md](API.md)                                     | Which endpoints exist, and who may call them?                             |
 | [WORKFLOWS.md](WORKFLOWS.md)                         | How do registration, login, invitations and the rest run?                 |
+| [EMAIL.md](EMAIL.md)                                 | How is email sent, how is Resend set up, how is a provider replaced?      |
 | [DECISIONS.md](DECISIONS.md)                         | What has been decided, and what is still open?                            |
 | [PRODUCTION-DEPLOYMENT.md](PRODUCTION-DEPLOYMENT.md) | How are backend and frontend built, configured, released and rolled back? |
 | [PRODUCTION-CHECKLIST.md](PRODUCTION-CHECKLIST.md)   | What must be done before and after each production deployment?            |

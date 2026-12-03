@@ -147,7 +147,7 @@ Client flow: `GET /auth/csrf`, send the token as `x-csrf-token`, log in, then ge
 
 The web app and API must be on the same site in production, for example `app.example.com` and `api.example.com`. `SameSite=Lax` cookies are not sent between unrelated domains.
 
-**Email.** No provider is connected. In development, messages are written to `.mail/`, which Git ignores. In every other environment nothing is sent and an error is logged. Connect a provider by implementing `Mailer` in `src/infrastructure/messaging/mail`.
+**Email.** Sent through a replaceable provider adapter; Resend is the first (`EMAIL_PROVIDER=resend`, required in production). In development, by default, messages are written to `.mail/`, which Git ignores; tests send nothing. Setup, DNS and how to switch providers: [spec/EMAIL.md](spec/EMAIL.md).
 
 ## Authorization
 
@@ -208,7 +208,7 @@ The full procedure, variables, rollback and go-live checklist are in [spec/PRODU
 
 Before going live:
 
-- Connect an email provider.
+- Verify the sending domain in Resend and set the email variables ([spec/EMAIL.md](spec/EMAIL.md)).
 - Move rate limiting to a shared store if more than one instance runs. Counters are in memory.
 - Decide how long to keep audit logs and IP addresses. Nothing deletes them yet.
 - Set up Atlas backups, alerts and log shipping.

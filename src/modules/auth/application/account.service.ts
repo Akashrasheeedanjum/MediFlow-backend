@@ -90,9 +90,10 @@ export class AccountService {
     const user = await this.users.findByEmail(email);
     if (user?.status !== 'active') return;
     const token = createOneTimeToken();
-    await this.users.setResetToken(user.id, hashToken(token), new Date(Date.now() + RESET_TTL_MS));
+    const expiresAt = new Date(Date.now() + RESET_TTL_MS);
+    await this.users.setResetToken(user.id, hashToken(token), expiresAt);
     await this.record('auth.password.reset-requested', user.id, client);
-    await this.deliver({ to: user.email, template: 'reset-password', token });
+    await this.deliver({ to: user.email, template: 'reset-password', token, expiresAt });
   }
 
   async resetPassword(token: string, password: string, client: ClientInfo): Promise<void> {
@@ -148,7 +149,7 @@ export class AccountService {
     const token = createOneTimeToken();
     const expiresAt = new Date(Date.now() + VERIFY_TTL_MS);
     await this.users.setVerificationToken(user.id, hashToken(token), expiresAt);
-    await this.deliver({ to: user.email, template: 'verify-email', token });
+    await this.deliver({ to: user.email, template: 'verify-email', token, expiresAt });
   }
 
   /** Delivery problems must not change the response, which could reveal that an account exists. */

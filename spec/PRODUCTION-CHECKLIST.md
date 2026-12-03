@@ -6,12 +6,12 @@ State on 2026-12-03 (phase 8 review): code-side items are done; everything marke
 
 ## A. Blockers (must be solved before real users)
 
-| #   | Item                                                                                                                                                                                                                                                                                                                                        | State              |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| B1  | **Email provider.** Outside development no email is sent. Without one, `create-admin` cannot deliver the first password link, pharmacy admins cannot receive invitations, nobody can verify an address or reset a password. Choose a provider; then implement the `Mailer` contract (`src/core/contracts/mailer.ts`) and its configuration. | Blocked (decision) |
-| B2  | **Custom domains** for web app and API on the same registrable domain (cookies are `SameSite=Lax`).                                                                                                                                                                                                                                         | Manual             |
-| B3  | **Production MongoDB** replica set with backups enabled, separate from development.                                                                                                                                                                                                                                                         | Manual             |
-| B4  | **Hosting** chosen for a long-running Node 24 backend and for the Next.js frontend.                                                                                                                                                                                                                                                         | Manual             |
+| #   | Item                                                                                                                                                                                                                                                                                                          | State               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| B1  | **Email provider.** Resend is implemented ([EMAIL.md](EMAIL.md)). Left: verify the sending domain in Resend (DNS), create a sending-only API key, set the email variables, and send one real test of each email. Until then `create-admin`, invitations, verification and password reset cannot reach anyone. | Open (manual setup) |
+| B2  | **Custom domains** for web app and API on the same registrable domain (cookies are `SameSite=Lax`).                                                                                                                                                                                                           | Manual              |
+| B3  | **Production MongoDB** replica set with backups enabled, separate from development.                                                                                                                                                                                                                           | Manual              |
+| B4  | **Hosting** chosen for a long-running Node 24 backend and for the Next.js frontend.                                                                                                                                                                                                                           | Manual              |
 
 ## B. Accounts, secrets and configuration
 
@@ -22,7 +22,7 @@ State on 2026-12-03 (phase 8 review): code-side items are done; everything marke
 - [ ] `API_PREFIX` / `API_VERSION` left at their defaults (`api`, `v1`).
 - [ ] Frontend variable set for **build time**: `NEXT_PUBLIC_API_URL=https://api.<domain>`. `NEXT_PUBLIC_DESIGN_CATALOG` not set.
 - [ ] No `.env` file shipped with the backend build (production ignores them anyway) and none committed (`.gitignore` covers `.env*` except `.env.example`).
-- [ ] Email provider credentials configured (after B1).
+- [ ] Email configured: `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` (sending access only), `EMAIL_FROM` on a domain shown as Verified in Resend, optionally `EMAIL_REPLY_TO`. First `CORS_ORIGINS` entry is the web app (email links start with it).
 
 ## C. Infrastructure
 

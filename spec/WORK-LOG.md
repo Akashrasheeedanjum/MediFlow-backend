@@ -2,6 +2,14 @@
 
 Newest first. Add an entry after every task: what, why, files, tests, what is left.
 
+## 2026-12-03: Email delivery through Resend, behind a replaceable provider adapter
+
+- **Found:** business code already depended only on the `Mailer` contract (`AccountService`: verification, reset, already-registered; `InvitationService`; `TenantProvisioningService`: platform-created pharmacy admin; `create-admin` uses forgot-password). Only a development file writer and an "unconfigured" stub existed. Frontend routes `/verify-email`, `/reset-password`, `/invitations/accept`, `/login` already exist; no frontend change.
+- **Built:** `EmailService` (implements `Mailer`: templates, link, reference id, sanitized logs, `EmailDeliveryError`), `EmailProvider` contract, adapters `ResendEmailProvider` (official `resend` SDK 6.41, only importer), `FileEmailProvider` (development), `DisabledEmailProvider` (test), `email-provider.factory.ts` (single EMAIL_PROVIDER switch), branded HTML + plain-text templates, `email.config.ts`. Env: `EMAIL_PROVIDER` (required in production, `resend` only), `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO`. `MailMessage` gained optional `expiresAt` (display only); the three services pass the expiry they already store. Tokens, TTLs, responses and error handling unchanged.
+- **Docs:** new [EMAIL.md](EMAIL.md); README, `.env.example`, PRODUCTION-DEPLOYMENT, PRODUCTION-CHECKLIST (B1 now manual setup), STATUS, DECISIONS, STRUCTURE.
+- **Tests (no real email sent, temporary in-memory databases):** see the final report of this task; unit `email.spec.ts` (fake Resend SDK) and `env.schema.spec.ts` (production fixture now sets the email variables); E2E `auth`, `tenancy`, `platform` with expiry assertions.
+- **Left (manual):** verify a sending domain in Resend (DNS), create a sending-only key, set the variables on the host, send one authorized test of each email. Production delivery is **not verified**.
+
 ## 2026-12-03: Phase 8, production readiness and deployment hardening
 
 - **Review (no defect found):** argon2 hashing with decoy hash, refresh rotation with reuse detection, session/user/membership re-read on every request, logout and password reset revoke sessions, CSRF on every unsafe request, deny-by-default access guard, platform users never get a tenant, `TenantScope` WeakSet proof, schema guard on every tenant-owned model (checked all `*.schemas.ts`), location scope in every inventory, procurement and sales service, escaped and length-capped regex search, `strictQuery: 'throw'`, whitelist validation, 100 kB JSON and 5 MB upload limits, redacting logger, migrations-only indexes, no destructive operation at start-up.
