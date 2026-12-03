@@ -24,6 +24,7 @@ import type { Response } from 'express';
 import {
   CurrentTenant,
   CurrentUser,
+  ExpensiveRateLimited,
   ReqMeta,
   RequireTenantPermission,
   type RequestMeta,
@@ -199,6 +200,7 @@ export class ProductImportController {
 
   /** Reads and checks the file. Nothing is imported until the preview is confirmed. */
   @RequireTenantPermission(PERMISSION.catalogManage)
+  @ExpensiveRateLimited()
   @Post()
   @UseInterceptors(
     FileInterceptor('file', {
@@ -250,6 +252,7 @@ export class ProductImportController {
    * read with GET. Repeating the request never imports twice.
    */
   @RequireTenantPermission(PERMISSION.catalogManage)
+  @ExpensiveRateLimited()
   @Post(':id/confirm')
   @ApiEnvelope(ProductImportDto, 'object', 202)
   async confirm(
@@ -262,6 +265,7 @@ export class ProductImportController {
 
   /** Rows not imported, with their problems and original values. Formulas are defused. */
   @RequireTenantPermission(PERMISSION.catalogManage)
+  @ExpensiveRateLimited()
   @Get(':id/errors')
   @ApiProduces('text/csv')
   @ApiOkResponse({ description: 'CSV, UTF-8', schema: { type: 'string', format: 'binary' } })

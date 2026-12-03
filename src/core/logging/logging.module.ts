@@ -21,8 +21,14 @@ export const redactPaths = SECRET_KEYS.flatMap((key) => [key, `*.${key}`, `*.*.$
 
 const stripQuery = (url: string) => url.split('?')[0];
 
+/** Probes run every few seconds. A failing readiness probe is still logged by the error filter. */
+const HEALTH_PROBE = /\/health\/(live|ready)$/;
+export const isHealthProbe = (req: { url?: string }) =>
+  HEALTH_PROBE.test(stripQuery(req.url ?? '') ?? '');
+
 export const buildPinoHttpOptions = (level: string) => ({
   level,
+  autoLogging: { ignore: isHealthProbe },
   redact: { paths: redactPaths, censor: '[REDACTED]' },
   genReqId: (req: IncomingMessage, res: ServerResponse) => {
     const incoming = req.headers['x-request-id'];

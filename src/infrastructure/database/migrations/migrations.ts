@@ -9,6 +9,7 @@ import { phase3c } from './0007-phase-3c';
 import { phase3dTo3g } from './0008-phase-3d-3g';
 import { productImport } from './0009-product-import';
 import { phase4 } from './0010-phase-4';
+import { phase5 } from './0011-phase-5';
 
 export interface Migration {
   readonly id: string;
@@ -35,4 +36,5 @@ export const migrations: readonly Migration[] = [
   phase3dTo3g,
   productImport,
   phase4,
+  phase5,
 ];

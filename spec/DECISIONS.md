@@ -140,6 +140,32 @@ Change them here if the product owner decides otherwise. Details in [PHASE-3.md]
 | Spreadsheet files         | Own small XLSX and CSV code in `src/common/spreadsheet` instead of a library: bounded, no XML entities, no formulas evaluated                                                                                                     |
 | Aggregations              | `TenantScopedRepository.aggregateIn` always starts with the company `$match`; the schema guard still refuses joins                                                                                                                |
 
+## Phase 5, used (2026-12-03)
+
+| Topic              | Used                                                                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Walk-in sales      | No customer needed; a chosen customer must be active and is snapshotted on the sale                                                                             |
+| Prices and totals  | Computed by the server from the catalog and settings at posting; preview uses the same code. Sale discount spread by largest remainder; integers in minor units |
+| Batches at the POS | FEFO suggested (unexpired, soonest expiry first); expired batches cannot be sold                                                                                |
+| Posted sales       | Never edited. Payments, returns and cancellation are the only changes, each version-checked                                                                     |
+| Payments           | Recorded by hand, several methods per sale, never more than owed. Cash change is not recorded                                                                   |
+| Damaged returns    | Go to the `damaged` bucket, never back to `available`. Expired batches can only come back damaged                                                               |
+| Refunds            | Optional, at most what was paid beyond what remains owed after the return; recorded as `refund` payments                                                        |
+| Cancellation       | Only without returns; puts all stock back and refunds what was paid with one method                                                                             |
+| Return policy text | Not configurable yet (no setting exists); receipts print a fixed thank-you line                                                                                 |
+
+## Phase 8, production readiness (2026-12-03)
+
+| Topic               | Used                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Proxy hops          | `TRUST_PROXY_HOPS` is required in production (0 written out when there is no proxy): a silent 0 behind a proxy shares one rate limit |
+| Database name       | Production refuses names ending in `_dev`, `_development`, `_test`, or `test`, to catch copied configuration                         |
+| Expensive routes    | Third throttler bucket `expensive`, opt-in with `@ExpensiveRateLimited()`, like `@AuthRateLimited()`                                 |
+| Caching             | `Cache-Control: no-store` on every API response; file routes may override                                                            |
+| Fatal errors        | Logged as one pino-style JSON line (level 60) with `serializeError`, then exit 1; the host restarts the process                      |
+| Email in production | Not invented: no provider chosen. Recorded as blocker B1 in PRODUCTION-CHECKLIST                                                     |
+| Instances           | One backend instance until rate limits use a shared store                                                                            |
+
 ## Open
 
 All questions of the analysis are in `docs/product/MEDIFLOW-PRODUCT-OVERVIEW.md`, outside this repository.

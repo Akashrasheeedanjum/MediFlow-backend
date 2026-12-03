@@ -32,10 +32,43 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...valid, [key]: value })).toThrow(key);
   });
 
+  const production = {
+    ...valid,
+    NODE_ENV: 'production',
+    CORS_ORIGINS: 'https://app.example.com',
+    TRUST_PROXY_HOPS: '1',
+  };
+
   it('rejects plain http origins in production', () => {
-    expect(() => validateEnv({ ...valid, NODE_ENV: 'production' })).toThrow('CORS_ORIGINS');
-    const https = { ...valid, NODE_ENV: 'production', CORS_ORIGINS: 'https://app.example.com' };
-    expect(validateEnv(https).NODE_ENV).toBe('production');
+    expect(() => validateEnv({ ...production, CORS_ORIGINS: valid.CORS_ORIGINS })).toThrow(
+      'CORS_ORIGINS',
+    );
+    expect(validateEnv(production).NODE_ENV).toBe('production');
+  });
+
+  it('requires TRUST_PROXY_HOPS in production only', () => {
+    expect(() => validateEnv({ ...production, TRUST_PROXY_HOPS: undefined })).toThrow(
+      'TRUST_PROXY_HOPS',
+    );
+    expect(validateEnv({ ...production, TRUST_PROXY_HOPS: '0' }).TRUST_PROXY_HOPS).toBe(0);
+    expect(validateEnv(valid).TRUST_PROXY_HOPS).toBe(0);
+  });
+
+  it.each([
+    'mongodb+srv://user:pass@cluster.example.net/mediflow_dev?retryWrites=true',
+    'mongodb://localhost:27017/mediflow-test',
+    'mongodb://localhost:27017/mediflow_development',
+    'mongodb://localhost:27017/test',
+  ])('rejects a development or test database in production: %s', (uri) => {
+    expect(() => validateEnv({ ...production, MONGODB_URI: uri })).toThrow('MONGODB_URI');
+    expect(validateEnv({ ...valid, MONGODB_URI: uri }).MONGODB_URI).toBe(uri);
+  });
+
+  it.each([
+    'mongodb+srv://user:pass@cluster-dev.example.net/mediflow?retryWrites=true',
+    'mongodb://localhost:27017/mediflow_prod',
+  ])('accepts a production database: %s', (uri) => {
+    expect(validateEnv({ ...production, MONGODB_URI: uri }).MONGODB_URI).toBe(uri);
   });
 
   it('does not print rejected values', () => {

@@ -8,6 +8,7 @@ import { phase3a } from '../../src/infrastructure/database/migrations/0005-phase
 import { phase3c } from '../../src/infrastructure/database/migrations/0007-phase-3c';
 import { phase3dTo3g } from '../../src/infrastructure/database/migrations/0008-phase-3d-3g';
 import { phase4 } from '../../src/infrastructure/database/migrations/0010-phase-4';
+import { phase5 } from '../../src/infrastructure/database/migrations/0011-phase-5';
 import { TENANT_ROLE_TEMPLATES } from '../../src/modules/access-control/domain/constants/permission-catalog';
 import { EmployeeRepository } from '../../src/modules/organization/domain/employee';
 import { LocationRepository } from '../../src/modules/organization/domain/location';
@@ -186,6 +187,7 @@ describe('phase 2b persistence', () => {
       await phase3c.up(db.connection);
       await phase3dTo3g.up(db.connection);
       await phase4.up(db.connection);
+      await phase5.up(db.connection);
       const c = db.connection.collection('roles');
       const basic = TENANT_ROLE_TEMPLATES.filter(({ key }) => !key.startsWith('company-'));
       for (const { key, name, permissions } of basic) {

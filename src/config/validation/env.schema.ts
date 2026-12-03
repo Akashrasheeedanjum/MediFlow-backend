@@ -2,6 +2,8 @@ import Joi from 'joi';
 
 const DURATION = /^[1-9]\d*(s|m|h|d)$/;
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'];
+/** The database name, before any query string, ends in _dev, _development or _test, or is test. */
+const NON_PRODUCTION_DATABASE = /\/(?:[^/?]*[_-](?:dev|development|test)|test)(?:\?|$)/i;
 
 const origins = Joi.string()
   .required()
@@ -31,7 +33,12 @@ export const envSchema = Joi.object({
   MONGODB_URI: Joi.string()
     .pattern(/^mongodb(\+srv)?:\/\/[^/]+\/[^/?]+/)
     .required()
-    .messages({ 'string.pattern.base': 'MONGODB_URI must be a MongoDB URI with a database name' }),
+    .messages({ 'string.pattern.base': 'MONGODB_URI must be a MongoDB URI with a database name' })
+    // A copied development or test configuration must not start a production server.
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.string().pattern(NON_PRODUCTION_DATABASE, { invert: true }),
+    }),
   JWT_ACCESS_SECRET: Joi.string().min(32).required(),
   JWT_ACCESS_EXPIRES_IN: Joi.string().pattern(DURATION).default('15m'),
   JWT_REFRESH_SECRET: Joi.string().min(32).invalid(Joi.ref('JWT_ACCESS_SECRET')).required(),
@@ -40,7 +47,16 @@ export const envSchema = Joi.object({
   LOG_LEVEL: Joi.string()
     .valid(...LOG_LEVELS)
     .default('info'),
-  TRUST_PROXY_HOPS: Joi.number().integer().min(0).max(10).default(0),
+  // Production must state it: behind a proxy, 0 makes every client share one IP and rate limit.
+  TRUST_PROXY_HOPS: Joi.number()
+    .integer()
+    .min(0)
+    .max(10)
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.optional().default(0),
+    }),
   AUTH_RATE_LIMIT: Joi.number().integer().min(1).default(10),
 });
 

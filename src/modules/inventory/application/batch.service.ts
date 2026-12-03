@@ -15,6 +15,11 @@ export class BatchService {
     return this.batches.list(scope, filter, limit);
   }
 
+  /** Batches by id; unknown ids and other companies' batches are left out. */
+  findByIds(scope: TenantScope, ids: readonly string[]): Promise<Batch[]> {
+    return ids.length === 0 ? Promise.resolve([]) : this.batches.findByIds(scope, ids);
+  }
+
   /**
    * The batch with this number for the product, created on first use (rule R1: one batch per
    * product and number in a company). An existing batch keeps its dates and cost; a different

@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { HealthController } from './api/health/health.controller';
-import { AUTH_RATE_LIMITED } from './common/decorators/access.decorators';
+import { AUTH_RATE_LIMITED, EXPENSIVE_RATE_LIMITED } from './common/decorators/access.decorators';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { ResponseEnvelopeInterceptor } from './common/interceptors/response-envelope.interceptor';
 import { AppConfigModule } from './config/config.module';
@@ -22,9 +22,13 @@ import { IdentityModule } from './modules/identity/identity.module';
 import { OrganizationModule } from './modules/organization/organization.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { ProcurementModule } from './modules/procurement/procurement.module';
+import { SalesModule } from './modules/sales/sales.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { StorageModule } from './infrastructure/storage/storage.module';
 import { TenancyModule } from './modules/tenancy/tenancy.module';
+
+/** Per minute, client address and route, for exports and imports. */
+const EXPENSIVE_LIMIT = 20;
 
 @Module({
   imports: [
@@ -40,6 +44,13 @@ import { TenancyModule } from './modules/tenancy/tenancy.module';
           limit: config.authRateLimit,
           skipIf: (context) =>
             Reflect.getMetadata(AUTH_RATE_LIMITED, context.getHandler()) !== true,
+        },
+        {
+          name: 'expensive',
+          ttl: 60_000,
+          limit: Math.max(EXPENSIVE_LIMIT, config.authRateLimit),
+          skipIf: (context) =>
+            Reflect.getMetadata(EXPENSIVE_RATE_LIMITED, context.getHandler()) !== true,
         },
       ],
     }),
@@ -57,6 +68,7 @@ import { TenancyModule } from './modules/tenancy/tenancy.module';
     StockGuardModule,
     InventoryModule,
     ProcurementModule,
+    SalesModule,
     TenancyModule,
     AuthModule,
   ],

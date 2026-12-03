@@ -12,7 +12,7 @@
 | 3c    | Stock ledger, batches, opening stock, location guard                          | ✅                                                   |
 | 3d–3g | Stock views, adjustments, transfers, reports                                  | ✅                                                   |
 | 4     | Suppliers and purchasing                                                      | 🟡 built, migration 0010 not applied; payments later |
-| 5     | POS and sales                                                                 | ⬜                                                   |
+| 5     | POS and sales                                                                 | 🟡 built, migration 0011 not applied                 |
 | 6     | Online store and marketing                                                    | ⬜                                                   |
 | 7     | Dashboard, reports, form builder                                              | ⬜                                                   |
 | 8     | Hardening and release                                                         | ⬜                                                   |
@@ -31,7 +31,7 @@
 | 7    | Mail and file storage contracts                                           | ✅      | no screen needed |
 | 8    | Screens for members, invitations, roles; branch selector                  | ✅      | ✅               |
 
-Steps of phase 3 are in [PHASE-3.md](PHASE-3.md). Phase 4 is described in [PHASE-4.md](PHASE-4.md); before calling it done: apply 0010 and the seed to the development database, run the E2E and `api-contract` suites, and decide where supplier payments live. Phase 3c must follow its mandatory rules R1 to R5.
+Steps of phase 3 are in [PHASE-3.md](PHASE-3.md). Phase 5 is described in [PHASE-5.md](PHASE-5.md); before calling it done: apply 0011 to the development database and run the E2E and `api-contract` suites. Phase 4 is described in [PHASE-4.md](PHASE-4.md); before calling it done: apply 0010 and the seed to the development database, run the E2E and `api-contract` suites, and decide where supplier payments live. Phase 3c must follow its mandatory rules R1 to R5.
 
 ## How to continue
 

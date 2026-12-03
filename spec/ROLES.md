@@ -78,6 +78,22 @@ Procurement (phase 4, migration 0010):
 
 All except `suppliers.manage` work per location. Costs on purchase documents need `catalog.costs.read`. Platform roles and custom roles get none of these.
 
+Sales (phase 5, migration 0011):
+
+| Permission                                    | Owner | Admin | Branch Mgr | Pharmacist | Cashier | Inventory Mgr | Procurement | Accountant | Marketing | Website |
+| --------------------------------------------- | ----- | ----- | ---------- | ---------- | ------- | ------------- | ----------- | ---------- | --------- | ------- |
+| `customers.read` View customers               | ✅    | ✅    | ✅         | ✅         | ✅      |               |             | ✅         |           |         |
+| `customers.manage` Create, edit, deactivate   | ✅    | ✅    | ✅         | ✅         | ✅      |               |             |            |           |         |
+| `pos.access` Use the point of sale            | ✅    | ✅    | ✅         | ✅         | ✅      |               |             |            |           |         |
+| `sales.read` View sales, returns, summaries   | ✅    | ✅    | ✅         | ✅         | ✅      | ✅            |             | ✅         |           |         |
+| `sales.create` Post sales                     | ✅    | ✅    | ✅         | ✅         | ✅      |               |             |            |           |         |
+| `sales.discount` Give discounts               | ✅    | ✅    | ✅         |            |         |               |             |            |           |         |
+| `sales.payments.manage` Record later payments | ✅    | ✅    | ✅         | ✅         | ✅      |               |             |            |           |         |
+| `sales.returns.manage` Post sales returns     | ✅    | ✅    | ✅         |            |         | ✅            |             |            |           |         |
+| `sales.cancel` Cancel sales                   | ✅    | ✅    | ✅         |            |         |               |             |            |           |         |
+
+All work per location. Batch costs on sale lines need `catalog.costs.read`. Platform roles and custom roles get none of these.
+
 Other roles: Pharmacist, Cashier, Inventory Manager, Procurement Manager, Accountant, Marketing Manager, Website Manager. They get their own permissions together with their modules. Migration 0005 gave the starting roles of existing companies the catalog permissions above; custom roles were not changed.
 
 These are starting roles. A company's own copy is data: every role except Owner can be changed, and custom roles can be added. Companies that existed before phase 2b keep their old roles in addition.

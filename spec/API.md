@@ -174,6 +174,27 @@ Details in [PHASE-4.md](PHASE-4.md).
 - New error codes: `SUPPLIER_CODE_TAKEN`, `SUPPLIER_IN_USE`, `SUPPLIER_INACTIVE`, `PURCHASE_ORDER_INVALID`, `PURCHASE_ORDER_NOT_DRAFT`, `PURCHASE_ORDER_CANCELLED`, `PURCHASE_ORDER_CLOSED`, `PURCHASE_ORDER_FORBIDDEN`, `PURCHASE_ORDER_NOT_RECEIVABLE`, `GOODS_RECEIVING_FORBIDDEN`, `RECEIVED_DATE_IN_FUTURE`, `INVOICE_INVALID`, `INVOICE_NUMBER_TAKEN`, `INVOICE_NOT_DRAFT`, `INVOICE_CANCELLED`, `INVOICE_FORBIDDEN`, `RETURN_INVALID`, `PURCHASE_RETURN_FORBIDDEN`, `COSTS_FORBIDDEN`; `RECEIPT_INVALID` is reused. Line problems come as `[{ line, code }]` (line −1 for the document).
 - OpenAPI: 120 to 144 operations, none removed.
 
+## Customers, POS and sales (phase 5)
+
+| Operation                                                                                                                                                   | Access                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `GET /tenant/customers` (`q`, `status`), `GET …/{id}`                                                                                                       | `customers.read` at some location                               |
+| `POST /tenant/customers`, `PUT …/{id}`, `POST …/{id}/status`                                                                                                | `customers.manage` at some location                             |
+| `GET /tenant/pos/products` (`locationId`, `q`), `GET /tenant/pos/lookup` (`locationId`, `code`), `GET /tenant/pos/products/{id}/batches` (`locationId`)     | `pos.access` at that location                                   |
+| `GET /tenant/sales` (`locationId`, `customerId`, `cashierId`, `status`, `paymentStatus`, `number`, `customer`, `from`, `to`), `GET …/summary`, `GET …/{id}` | `sales.read`, permitted locations only                          |
+| `POST /tenant/sales/preview`, `POST /tenant/sales`                                                                                                          | `sales.create` at the location; discounts need `sales.discount` |
+| `POST /tenant/sales/{id}/payments`                                                                                                                          | `sales.payments.manage` at the sale's location                  |
+| `POST /tenant/sales/{id}/cancel`                                                                                                                            | `sales.cancel` at the sale's location                           |
+| `GET /tenant/sale-returns` (`locationId`, `saleId`, `customerId`, `reason`, `number`, `from`, `to`), `GET …/{id}`                                           | `sales.read`, permitted locations only                          |
+| `POST /tenant/sale-returns`                                                                                                                                 | `sales.returns.manage` at the sale's location                   |
+
+- Prices, tax and totals are computed by the server in minor units; the client sends product, level, quantity, batch and discounts only.
+- Sale lines carry `cost` only with `catalog.costs.read` (`costsVisible`). Receipts never show costs.
+- `clientRequestId` on sales and returns returns the first document when repeated. Payments and cancellation take `expectedVersion` (`409 VERSION_CONFLICT`).
+- Stock movements get three kinds: `sale`, `sale-return`, `sale-cancel`, with documents `sale` and `sale-return`.
+- New error codes: `CUSTOMER_CODE_TAKEN`, `CUSTOMER_INVALID`, `CUSTOMER_INACTIVE`, `SALE_INVALID`, `DISCOUNT_FORBIDDEN`, `PAYMENT_INVALID`, `PAYMENT_EXCEEDS_BALANCE`, `SALE_CANCELLED`, `SALE_HAS_RETURNS`, `SALE_PAYMENT_FORBIDDEN`, `SALE_CANCEL_FORBIDDEN`, `SALE_RETURN_FORBIDDEN`, `SALE_RETURN_INVALID`, `CANCEL_INVALID`; `INSUFFICIENT_STOCK` and `LOCATION_INACTIVE` are reused. Line problems come as `[{ line, code }]` (line −1 for the document).
+- OpenAPI: 144 to 162 operations, none removed.
+
 ## Platform
 
 | Operation                                                                                                     | Access                     |

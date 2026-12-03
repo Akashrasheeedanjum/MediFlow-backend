@@ -23,6 +23,9 @@ export const MOVEMENT_KINDS = [
   'transfer-return',
   'purchase-receipt',
   'purchase-return',
+  'sale',
+  'sale-return',
+  'sale-cancel',
 ] as const;
 export type MovementKind = (typeof MOVEMENT_KINDS)[number];
 

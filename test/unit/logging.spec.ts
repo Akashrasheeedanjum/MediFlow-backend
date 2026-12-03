@@ -1,6 +1,10 @@
 import { Writable } from 'node:stream';
 import { pino } from 'pino';
-import { buildPinoHttpOptions, serializeError } from '../../src/core/logging/logging.module';
+import {
+  buildPinoHttpOptions,
+  isHealthProbe,
+  serializeError,
+} from '../../src/core/logging/logging.module';
 
 const capture = (write: (log: ReturnType<typeof pino>) => void): string => {
   let output = '';
@@ -43,6 +47,13 @@ describe('logging', () => {
     const err = Object.assign(new Error('E11000 dup key: { email: "S3CRET" }'), { code: 11000 });
     err.name = 'MongoServerError';
     expect(JSON.stringify(serializeError(err))).not.toContain('S3CRET');
+  });
+
+  it('does not log health probes, but logs everything else', () => {
+    expect(isHealthProbe({ url: '/api/v1/health/live' })).toBe(true);
+    expect(isHealthProbe({ url: '/api/v1/health/ready?x=1' })).toBe(true);
+    expect(isHealthProbe({ url: '/api/v1/tenant/health/ready/x' })).toBe(false);
+    expect(isHealthProbe({ url: '/api/v1/auth/login' })).toBe(false);
   });
 
   it('replaces unsafe incoming request ids', () => {

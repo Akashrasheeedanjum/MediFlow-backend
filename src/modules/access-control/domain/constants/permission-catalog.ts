@@ -40,6 +40,15 @@ export const PERMISSION = {
   supplierInvoicesRead: 'supplier-invoices.read',
   supplierInvoicesManage: 'supplier-invoices.manage',
   purchaseReturnsManage: 'purchase-returns.manage',
+  customersRead: 'customers.read',
+  customersManage: 'customers.manage',
+  posAccess: 'pos.access',
+  salesRead: 'sales.read',
+  salesCreate: 'sales.create',
+  salesDiscount: 'sales.discount',
+  salesPaymentsManage: 'sales.payments.manage',
+  salesReturnsManage: 'sales.returns.manage',
+  salesCancel: 'sales.cancel',
   platformTenantsRead: 'platform.tenants.read',
   platformTenantsManage: 'platform.tenants.manage',
   platformAuditRead: 'platform.audit.read',
@@ -100,6 +109,15 @@ export const PERMISSION_CATALOG: readonly PermissionDefinition[] = [
   tenant(PERMISSION.supplierInvoicesRead, 'View supplier invoices'),
   tenant(PERMISSION.supplierInvoicesManage, 'Record, edit, post and cancel supplier invoices'),
   tenant(PERMISSION.purchaseReturnsManage, 'Return received goods to suppliers from a location'),
+  tenant(PERMISSION.customersRead, 'View customers'),
+  tenant(PERMISSION.customersManage, 'Create, edit and deactivate customers'),
+  tenant(PERMISSION.posAccess, 'Use the point of sale at a location'),
+  tenant(PERMISSION.salesRead, 'View sales, receipts, payments and sales returns at a location'),
+  tenant(PERMISSION.salesCreate, 'Post sales at a location'),
+  tenant(PERMISSION.salesDiscount, 'Give line and sale discounts at a location'),
+  tenant(PERMISSION.salesPaymentsManage, 'Record payments against sales at a location'),
+  tenant(PERMISSION.salesReturnsManage, 'Post sales returns and refunds at a location'),
+  tenant(PERMISSION.salesCancel, 'Cancel posted sales without returns at a location'),
   platform(PERMISSION.platformTenantsRead, 'View tenants'),
   platform(PERMISSION.platformTenantsManage, 'Create, approve, suspend and reactivate tenants'),
   platform(PERMISSION.platformAuditRead, 'View the platform audit log'),
@@ -131,6 +149,15 @@ const RECEIVE = PERMISSION.transfersReceive;
 const SUPPLIERS_READ = PERMISSION.suppliersRead;
 const PROCUREMENT_READ = PERMISSION.procurementRead;
 const GOODS_RECEIVING = PERMISSION.goodsReceivingManage;
+/** Selling at the counter: customers, the POS, posting sales and taking payments. */
+const COUNTER = [
+  PERMISSION.customersRead,
+  PERMISSION.customersManage,
+  PERMISSION.posAccess,
+  PERMISSION.salesRead,
+  PERMISSION.salesCreate,
+  PERMISSION.salesPaymentsManage,
+];
 
 /**
  * Starting roles copied into each new tenant. After that, the tenant's copy is authoritative.
@@ -158,15 +185,19 @@ export const TENANT_ROLE_TEMPLATES: readonly {
       SUPPLIERS_READ,
       PROCUREMENT_READ,
       GOODS_RECEIVING,
+      ...COUNTER,
+      PERMISSION.salesDiscount,
+      PERMISSION.salesReturnsManage,
+      PERMISSION.salesCancel,
     ],
   },
   // Catalog changes need the permission company-wide; at one branch it only reads.
   {
     key: 'pharmacist',
     name: 'Pharmacist',
-    permissions: [...BASIC, ...CATALOG_EDITOR, STOCK_READ, RECEIVE],
+    permissions: [...BASIC, ...CATALOG_EDITOR, STOCK_READ, RECEIVE, ...COUNTER],
   },
-  { key: 'cashier', name: 'Cashier', permissions: [...BASIC, STOCK_READ] },
+  { key: 'cashier', name: 'Cashier', permissions: [...BASIC, STOCK_READ, ...COUNTER] },
   {
     key: 'inventory-manager',
     name: 'Inventory Manager',
@@ -182,6 +213,8 @@ export const TENANT_ROLE_TEMPLATES: readonly {
       PROCUREMENT_READ,
       GOODS_RECEIVING,
       PERMISSION.purchaseReturnsManage,
+      PERMISSION.salesRead,
+      PERMISSION.salesReturnsManage,
     ],
   },
   {
@@ -212,6 +245,8 @@ export const TENANT_ROLE_TEMPLATES: readonly {
       PROCUREMENT_READ,
       PERMISSION.supplierInvoicesRead,
       PERMISSION.supplierInvoicesManage,
+      PERMISSION.customersRead,
+      PERMISSION.salesRead,
     ],
   },
   { key: 'marketing-manager', name: 'Marketing Manager', permissions: BASIC },

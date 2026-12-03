@@ -4,6 +4,7 @@ import type { Response } from 'express';
 import {
   CurrentTenant,
   CurrentUser,
+  ExpensiveRateLimited,
   ReqMeta,
   RequireLocationPermission,
   type RequestMeta,
@@ -428,6 +429,7 @@ export class ReportsController {
    * report, cost columns only with `catalog.costs.read`, at most 50 000 rows.
    */
   @RequireLocationPermission(PERMISSION.inventoryRead)
+  @ExpensiveRateLimited()
   @Get(':report/export')
   @ApiProduces('text/csv')
   @ApiOkResponse({ description: 'CSV, UTF-8', schema: { type: 'string', format: 'binary' } })

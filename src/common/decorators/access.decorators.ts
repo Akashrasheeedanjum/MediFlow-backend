@@ -26,6 +26,10 @@ export const RequirePlatformPermission = (permission: string) =>
 export const AUTH_RATE_LIMITED = 'auth-rate-limited';
 export const AuthRateLimited = () => SetMetadata(AUTH_RATE_LIMITED, true);
 
+/** Exports and imports that read or write many records: a tighter limit per client and route. */
+export const EXPENSIVE_RATE_LIMITED = 'expensive-rate-limited';
+export const ExpensiveRateLimited = () => SetMetadata(EXPENSIVE_RATE_LIMITED, true);
+
 const authOf = (context: ExecutionContext): AuthContext => {
   const { auth } = context.switchToHttp().getRequest<AppRequest>();
   if (!auth) throw unauthenticated();

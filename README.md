@@ -198,10 +198,12 @@ Run tests through the pnpm scripts. Jest needs `--experimental-vm-modules` becau
 
 ## Deployment
 
+The full procedure, variables, rollback and go-live checklist are in [spec/PRODUCTION-DEPLOYMENT.md](spec/PRODUCTION-DEPLOYMENT.md), [spec/PRODUCTION-CHECKLIST.md](spec/PRODUCTION-CHECKLIST.md) and [spec/BACKUP-AND-RECOVERY.md](spec/BACKUP-AND-RECOVERY.md). In short:
+
 1. Set the environment variables in the host's secret manager.
 2. `pnpm install --frozen-lockfile && pnpm build && pnpm test`
 3. `pnpm db:migrate`, then `pnpm db:seed`, once per release.
-4. `pnpm start:prod` behind HTTPS, with `TRUST_PROXY_HOPS` set.
+4. `pnpm start:prod` behind HTTPS, with `TRUST_PROXY_HOPS` set (required in production).
 5. Use `/api/v1/health/ready` for readiness and `/live` for liveness.
 
 Before going live:
