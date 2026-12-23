@@ -25,6 +25,14 @@ export class AuthenticationService {
     const claims = accessToken ? await this.tokens.verifyAccess(accessToken) : null;
     if (!claims) throw unauthenticated();
 
+    // Read together with the session and the user, so a request waits for one round of database
+    // reads instead of several. It is used only after the checks below confirm that it belongs to
+    // this user, this session's tenant and a user who is not a platform user; otherwise discarded.
+    const speculativeTenant = claims.tenantId
+      ? this.tenantAccess.resolve(claims.userId, claims.tenantId)
+      : null;
+    speculativeTenant?.catch(() => undefined);
+
     const [session, user] = await Promise.all([
       this.sessions.findActive(claims.sessionId, new Date()),
       this.users.findById(claims.userId),
@@ -42,14 +50,15 @@ export class AuthenticationService {
     }
 
     const isPlatformUser = user.platformRoleIds.length > 0;
-    const tenant =
-      session.activeTenantId && !isPlatformUser
-        ? await this.tenantAccess.resolve(user.id, session.activeTenantId)
-        : null;
-    const roles =
+    // session.activeTenantId equals claims.tenantId here, and user.id equals claims.userId.
+    const [tenant, roles] = await Promise.all([
+      session.activeTenantId && !isPlatformUser && speculativeTenant
+        ? speculativeTenant
+        : Promise.resolve(null),
       user.emailVerified && isPlatformUser
-        ? await this.platformRoles.findByIds(user.platformRoleIds)
-        : [];
+        ? this.platformRoles.findByIds(user.platformRoleIds)
+        : Promise.resolve([]),
+    ]);
     return {
       userId: user.id,
       sessionId: session.id,

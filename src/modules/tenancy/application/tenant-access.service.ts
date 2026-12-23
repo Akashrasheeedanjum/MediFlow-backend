@@ -18,16 +18,24 @@ export class TenantAccessService {
 
   /** Null unless the user is an active member of an active tenant. */
   async resolve(userId: string, tenantId: string): Promise<TenantAccess | null> {
-    const membership = await this.directory.findActive(userId, tenantId);
-    if (!membership) return null;
-    const tenant = await this.tenants.findById(membership.tenantId);
+    // Runs on every authenticated request, so independent reads go out together: two database
+    // round trips instead of four.
+    const [membership, tenant] = await Promise.all([
+      this.directory.findActive(userId, tenantId),
+      this.tenants.findById(tenantId),
+    ]);
+    if (!membership || membership.tenantId !== tenantId) return null;
     if (tenant?.status !== 'active') return null;
 
     const scope = issueTenantScope(membership.tenantId);
-    const grants = await this.grants.find(scope, membership.assignments);
+    const hasLocal = membership.assignments.some(({ locationId }) => locationId !== null);
+    const [grants, activeIds] = await Promise.all([
+      this.grants.find(scope, membership.assignments),
+      hasLocal ? this.locations.findActiveIds(scope) : Promise.resolve([] as string[]),
+    ]);
     const companyWide = grants.filter(({ locationId }) => locationId === null);
     const local = grants.filter(({ locationId }) => locationId !== null);
-    const active = new Set(local.length > 0 ? await this.locations.findActiveIds(scope) : []);
+    const active = new Set(activeIds);
 
     const locations = new Map<string, Set<string>>();
     for (const { role, locationId } of local) {

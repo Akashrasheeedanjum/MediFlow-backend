@@ -2,6 +2,13 @@
 
 Newest first. Add an entry after every task: what, why, files, tests, what is left.
 
+## 2026-12-23: Fewer database round trips per request
+
+- **Why:** each authenticated request read session and user, then membership, then tenant, then roles, then active locations, one after the other: up to five sequential database round trips before the handler ran, which is slow when the database is in another region.
+- **Changed:** `TenantAccessService.resolve` reads membership and tenant together, then roles and active locations together (two round trips instead of four; it also checks that the membership belongs to the asked tenant). `AuthenticationService.authenticate` starts `resolve` together with the session and user reads, using the token's user and tenant, and uses the result only after the same checks as before (same session, same tenant, not a platform user); otherwise it is discarded. Revocation still takes effect at once: nothing is cached.
+- **Tests:** unit 238, integration 464 passed; e2e 238 of 239. The failing one, `organization.e2e-spec.ts` "cannot be widened by someone who holds a role only locally" (gets `PRIVILEGE_EXCEEDED`), fails the same way without this change.
+- **Left:** fix or update that test. Hosting: see the frontend work log of the same day (region, sleeping free instance).
+
 ## 2026-12-03: Email delivery through Resend, behind a replaceable provider adapter
 
 - **Found:** business code already depended only on the `Mailer` contract (`AccountService`: verification, reset, already-registered; `InvitationService`; `TenantProvisioningService`: platform-created pharmacy admin; `create-admin` uses forgot-password). Only a development file writer and an "unconfigured" stub existed. Frontend routes `/verify-email`, `/reset-password`, `/invitations/accept`, `/login` already exist; no frontend change.
