@@ -2,6 +2,12 @@
 
 Newest first. Add an entry after every task: what, why, files, tests, what is left.
 
+## 2026-12-24: Faster sale preview
+
+- **Why:** the register asks for `/sales/preview` after every change. It read settings, location, products, batches and tax classes one after another, then one stock balance per line, one after another.
+- **Changed:** `SaleService.preview` reads settings and location together, and `build(…, { parallel: true })` reads products, batches and tax classes together and all balances together. `post` keeps reading one after another, because it runs inside a MongoDB transaction, which must not run operations concurrently. Results and checks are unchanged.
+- **Tests:** unit 238, integration 464, e2e 238 of 239 (the same `organization.e2e-spec.ts` failure as before this change).
+
 ## 2026-12-23: Fewer database round trips per request
 
 - **Why:** each authenticated request read session and user, then membership, then tenant, then roles, then active locations, one after the other: up to five sequential database round trips before the handler ran, which is slow when the database is in another region.

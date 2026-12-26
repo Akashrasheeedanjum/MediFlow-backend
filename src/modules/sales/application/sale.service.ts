@@ -174,9 +174,13 @@ export class SaleService {
   /** The totals a checkout would post now, without saving anything. */
   async preview(actor: TenantActor, input: SaleInput): Promise<SalePreview> {
     checkShape(input);
-    const settings = await this.settings.get(actor.tenant.scope);
-    const location = await this.sellingLocation(actor, input.locationId);
-    const built = await this.build(actor, input, location, settings);
+    // Outside a transaction, so independent reads go out together: the register asks for a
+    // preview after every change and waits for it.
+    const [settings, location] = await Promise.all([
+      this.settings.get(actor.tenant.scope),
+      this.sellingLocation(actor, input.locationId),
+    ]);
+    const built = await this.build(actor, input, location, settings, { parallel: true });
     return {
       currency: built.currency,
       pricesIncludeTax: settings.pricesIncludeTax,
@@ -468,8 +472,16 @@ export class SaleService {
     input: SaleInput,
     location: Location,
     settings: StoredCompanySettings,
+    /** Only outside a transaction: a MongoDB transaction must not run operations concurrently. */
+    { parallel = false }: { parallel?: boolean } = {},
   ): Promise<{ currency: string; lines: SaleLine[]; totals: SaleTotals }> {
     const scope = actor.tenant.scope;
+    const all = async <T>(tasks: (() => Promise<T>)[]): Promise<T[]> => {
+      if (parallel) return Promise.all(tasks.map((task) => task()));
+      const results: T[] = [];
+      for (const task of tasks) results.push(await task());
+      return results;
+    };
     if (!settings.currency) {
       throw conflict('CURRENCY_REQUIRED', 'Choose the company currency before selling');
     }
@@ -481,16 +493,18 @@ export class SaleService {
       throw forbidden('DISCOUNT_FORBIDDEN', 'Discounts need the permission sales.discount here');
     }
     const today = todayIn(settings.timeZone);
-    const products = new Map(
-      (await this.products.getMany(scope, [...new Set(input.lines.map((l) => l.productId))])).map(
-        (p) => [p.id, p],
-      ),
-    );
     const batchIds = [
       ...new Set(input.lines.map((l) => l.batchId).filter((b): b is string => !!b)),
     ];
-    const batches = new Map((await this.batches.findByIds(scope, batchIds)).map((b) => [b.id, b]));
-    const classes = await this.taxClasses.list(scope);
+    const loadProducts = () =>
+      this.products.getMany(scope, [...new Set(input.lines.map((l) => l.productId))]);
+    const loadBatches = () => this.batches.findByIds(scope, batchIds);
+    const loadClasses = () => this.taxClasses.list(scope);
+    const [productList, batchList, classes] = parallel
+      ? await Promise.all([loadProducts(), loadBatches(), loadClasses()])
+      : ([await loadProducts(), await loadBatches(), await loadClasses()] as const);
+    const products = new Map(productList.map((p) => [p.id, p]));
+    const batches = new Map(batchList.map((b) => [b.id, b]));
 
     const issues: Issue[] = [];
     const seen = new Set<string>();
@@ -545,14 +559,21 @@ export class SaleService {
       wanted.set(key, entry);
     });
     const short = new Set<string>();
-    for (const [key, w] of wanted) {
-      const balance = await this.balances.find(scope, {
-        locationId: location.id,
-        productId: w.productId,
-        batchId: w.batchId,
-      });
-      if ((balance?.available ?? 0) < w.total) short.add(key);
-    }
+    const entries = [...wanted];
+    const balances = await all(
+      entries.map(
+        ([, w]) =>
+          () =>
+            this.balances.find(scope, {
+              locationId: location.id,
+              productId: w.productId,
+              batchId: w.batchId,
+            }),
+      ),
+    );
+    entries.forEach(([key, w], index) => {
+      if ((balances[index]?.available ?? 0) < w.total) short.add(key);
+    });
     ready.forEach((r, index) => {
       if (short.has(`${r.product.id}:${r.batch?.id ?? ''}`)) {
         issues.push({ line: index, code: 'INSUFFICIENT_STOCK' });
